@@ -3322,14 +3322,13 @@ for (const [id, key] of [
 let deckBoards = null;
 
 // Decklist sources, one tab each. The FaBrary and manual tabs read
-// #deck-text (FaBrary decks cannot be fetched: its tab shows how to copy the
-// card list, or the proxy link that keeps the printings), the precon tab
-// its list. Only the active tab's input counts. Every tab shows its text
-// (hint or steps) the same way, above its field.
+// #deck-text (FaBrary decks cannot be fetched: its tab shows, above the
+// field, how to copy the deck page, which keeps the printings), the precon
+// tab its list. Only the active tab's input counts.
 const SOURCES = {
   fabrary: { text: true },
-  precon: { precon: true, hint: "source.hint.precon" },
-  manual: { text: true, hint: "source.hint.manual" },
+  precon: { precon: true },
+  manual: { text: true },
 };
 let deckSource = "fabrary";
 const MANUAL_PLACEHOLDER = $("deck-text").placeholder; // an example decklist
@@ -3354,8 +3353,6 @@ function showSource() {
   $("precon-wrap").classList.toggle("hidden", !src.precon);
   $("fabrary-steps").classList.toggle("hidden", deckSource !== "fabrary");
   $("deck-text").placeholder = deckSource === "fabrary" ? t("source.paste") : MANUAL_PLACEHOLDER;
-  $("source-hint").textContent = src.hint ? t(src.hint) : "";
-  $("source-hint").classList.toggle("hidden", !src.hint);
   if (src.precon) renderPrecons();
 }
 

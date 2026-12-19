@@ -47,9 +47,7 @@ const STRINGS = {
     "header.subtitle": "Load a decklist, pick a language, print proxies (9 per page)",
     "source.label": "Decklist source",
     "source.manual": "Manual entry",
-    "source.hint.manual": "One card per line with its quantity and, for cards printed in several colors, the color: “3 Flying Kick (red)”. A blank line or a “Sideboard” line starts the sideboard.",
     "source.precon": "Precons",
-    "source.hint.precon": "Official decklists (as listed on FaBrary), with each card's own printing. The tokens the deck creates are included.",
     "precon.search": "Deck or set name…",
     "precon.type.all": "All types",
     "precon.loading": "Loading the list of preconstructed decks…",
@@ -178,7 +176,7 @@ const STRINGS = {
     "opt.version.extended": "Extended art",
     "deck.fabrary": "FaBrary deck",
     "err.data": "The card database could not be loaded ({msg}).",
-    "fabrary.help": "<p>FaBrary does not let other sites read its decks, so a FaBrary URL cannot be loaded here. Copy the deck from its FaBrary page instead, in one of two ways:</p><ul><li><strong>With the deck's printings</strong>: on the deck page, with the cards shown as images (not as a list), select everything (<code>Ctrl+A</code>, or <code>⌘+A</code> on a Mac), then copy (<code>Ctrl+C</code> or <code>⌘+C</code>). Then paste the result in the box below, and add the <strong>As on the imported deck page</strong> criterion to <strong>Preferred versions</strong> to print exactly those versions.</li><li><strong>Without the printings</strong>: open the <strong>⋮</strong> menu (Deck actions) and click <strong>Copy card list</strong>.</li></ul>",
+    "fabrary.help": "<p>FaBrary does not let other sites read its decks. Copy the deck from its FaBrary page instead:</p><ol><li>On the deck's FaBrary page, show the cards as images (not as a list).</li><li>Select everything (<code>Ctrl+A</code>, or <code>⌘+A</code> on a Mac), copy (<code>Ctrl+C</code> or <code>⌘+C</code>), then paste the result in the box below.</li><li><em>Optional:</em> to print exactly the versions of the cards used on the page, add the <strong>As on the imported deck page</strong> criterion to <strong>Preferred versions</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Français */
@@ -192,9 +190,7 @@ const STRINGS = {
     "header.subtitle": "Chargez une decklist, choisissez une langue, imprimez vos proxies (9 par page)",
     "source.label": "Source de la decklist",
     "source.manual": "Saisie manuelle",
-    "source.hint.manual": "Une carte par ligne avec sa quantité et, pour les cartes imprimées en plusieurs couleurs, la couleur : « 3 Flying Kick (red) » ou « 3 Coup de pied volant (rouge) ». Une ligne vide ou une ligne « Sideboard » commence la réserve.",
     "source.precon": "Préconstruits",
-    "source.hint.precon": "Listes officielles (telles que répertoriées sur FaBrary), avec la version d'origine de chaque carte. Les jetons créés par le deck sont inclus.",
     "precon.search": "Nom du deck ou de l'extension…",
     "precon.type.all": "Tous les types",
     "precon.loading": "Chargement de la liste des decks préconstruits…",
@@ -323,7 +319,7 @@ const STRINGS = {
     "opt.version.extended": "Illustration étendue",
     "deck.fabrary": "Deck FaBrary",
     "err.data": "La base de cartes n'a pas pu être chargée ({msg}).",
-    "fabrary.help": "<p>FaBrary ne laisse pas les autres sites lire ses decks : une URL FaBrary ne peut donc pas être chargée ici. Copiez plutôt le deck depuis sa page FaBrary, de l'une de ces deux façons :</p><ul><li><strong>Avec les éditions du deck</strong> : sur la page du deck, cartes affichées en images (et non en liste), sélectionnez tout (<code>Ctrl+A</code>, ou <code>⌘+A</code> sur Mac) puis copiez (<code>Ctrl+C</code> ou <code>⌘+C</code>). Collez ensuite le résultat dans le champ ci-dessous, puis ajoutez le critère <strong>Comme sur la page du deck importé</strong> aux <strong>Versions préférées</strong> pour imprimer exactement ces versions.</li><li><strong>Sans les éditions</strong> : ouvrez le menu <strong>⋮</strong> (Deck actions) et cliquez sur <strong>Copy card list</strong>.</li></ul>",
+    "fabrary.help": "<p>FaBrary ne laisse pas les autres sites lire ses decks. Copiez plutôt le deck depuis sa page FaBrary :</p><ol><li>Sur la page FaBrary du deck, affichez les cartes en images (et non en liste).</li><li>Sélectionnez tout (<code>Ctrl+A</code>, ou <code>⌘+A</code> sur Mac), copiez (<code>Ctrl+C</code> ou <code>⌘+C</code>), puis collez le résultat dans le champ ci-dessous.</li><li><em>Facultatif :</em> pour imprimer exactement les versions des cartes utilisées sur la page, ajoutez le critère <strong>Comme sur la page du deck importé</strong> aux <strong>Versions préférées</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Deutsch */
@@ -337,9 +333,7 @@ const STRINGS = {
     "header.subtitle": "Decklist laden, Sprache wählen, Proxies drucken (9 pro Seite)",
     "source.label": "Quelle der Decklist",
     "source.manual": "Manuelle Eingabe",
-    "source.hint.manual": "Eine Karte pro Zeile mit ihrer Anzahl und, bei Karten, die es in mehreren Farben gibt, der Farbe: „3 Flying Kick (red)“. Eine Leerzeile oder eine Zeile „Sideboard“ beginnt das Sideboard.",
     "source.precon": "Fertigdecks",
-    "source.hint.precon": "Offizielle Decklisten (wie auf FaBrary aufgeführt), mit der Originalauflage jeder Karte. Die vom Deck erzeugten Spielsteine sind enthalten.",
     "precon.search": "Name des Decks oder der Edition…",
     "precon.type.all": "Alle Typen",
     "precon.loading": "Liste der vorkonstruierten Decks wird geladen…",
@@ -468,7 +462,7 @@ const STRINGS = {
     "opt.version.extended": "Erweiterte Illustration",
     "deck.fabrary": "FaBrary-Deck",
     "err.data": "Die Kartendatenbank konnte nicht geladen werden ({msg}).",
-    "fabrary.help": "<p>FaBrary lässt andere Websites seine Decks nicht lesen, daher kann eine FaBrary-URL hier nicht geladen werden. Kopiere das Deck stattdessen von seiner FaBrary-Seite, auf eine von zwei Arten:</p><ul><li><strong>Mit den Drucken des Decks</strong>: Wähle auf der Deck-Seite, mit den Karten als Bilder (nicht als Liste), alles aus (<code>Strg+A</code>, auf dem Mac <code>⌘+A</code>) und kopiere (<code>Strg+C</code> oder <code>⌘+C</code>). Füge das Ergebnis dann in das Feld unten ein und füge unter <strong>Bevorzugte Versionen</strong> das Kriterium <strong>Wie auf der importierten Deck-Seite</strong> hinzu, um genau diese Versionen zu drucken.</li><li><strong>Ohne die Drucke</strong>: Öffne das Menü <strong>⋮</strong> (Deck actions) und klicke auf <strong>Copy card list</strong>.</li></ul>",
+    "fabrary.help": "<p>FaBrary lässt andere Websites seine Decks nicht lesen. Kopiere das Deck stattdessen von seiner FaBrary-Seite:</p><ol><li>Zeige auf der FaBrary-Seite des Decks die Karten als Bilder an (nicht als Liste).</li><li>Wähle alles aus (<code>Strg+A</code>, auf dem Mac <code>⌘+A</code>), kopiere (<code>Strg+C</code> oder <code>⌘+C</code>) und füge das Ergebnis in das Feld unten ein.</li><li><em>Optional:</em> Um genau die Versionen der Karten zu drucken, die auf der Seite verwendet werden, füge unter <strong>Bevorzugte Versionen</strong> das Kriterium <strong>Wie auf der importierten Deck-Seite</strong> hinzu.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Italiano */
@@ -482,9 +476,7 @@ const STRINGS = {
     "header.subtitle": "Carica una decklist, scegli una lingua, stampa i proxy (9 per pagina)",
     "source.label": "Origine della decklist",
     "source.manual": "Inserimento manuale",
-    "source.hint.manual": "Una carta per riga con la sua quantità e, per le carte stampate in più colori, il colore: «3 Flying Kick (red)». Una riga vuota o una riga «Sideboard» inizia il sideboard.",
     "source.precon": "Precostruiti",
-    "source.hint.precon": "Liste ufficiali (come elencate su FaBrary), con la stampa originale di ogni carta. Le pedine create dal mazzo sono incluse.",
     "precon.search": "Nome del mazzo o dell'espansione…",
     "precon.type.all": "Tutti i tipi",
     "precon.loading": "Caricamento dell'elenco dei mazzi precostruiti…",
@@ -613,7 +605,7 @@ const STRINGS = {
     "opt.version.extended": "Illustrazione estesa",
     "deck.fabrary": "Mazzo FaBrary",
     "err.data": "Impossibile caricare il database delle carte ({msg}).",
-    "fabrary.help": "<p>FaBrary non permette ad altri siti di leggere i suoi mazzi, quindi un URL di FaBrary non può essere caricato qui. Copia invece il mazzo dalla sua pagina FaBrary, in uno di questi due modi:</p><ul><li><strong>Con le stampe del mazzo</strong>: nella pagina del mazzo, con le carte mostrate come immagini (non come lista), seleziona tutto (<code>Ctrl+A</code>, o <code>⌘+A</code> su Mac) e copia (<code>Ctrl+C</code> o <code>⌘+C</code>). Incolla poi il risultato nel campo qui sotto, quindi aggiungi il criterio <strong>Come sulla pagina del mazzo importato</strong> alle <strong>Versioni preferite</strong> per stampare esattamente quelle versioni.</li><li><strong>Senza le stampe</strong>: apri il menu <strong>⋮</strong> (Deck actions) e clicca su <strong>Copy card list</strong>.</li></ul>",
+    "fabrary.help": "<p>FaBrary non permette ad altri siti di leggere i suoi mazzi. Copia invece il mazzo dalla sua pagina FaBrary:</p><ol><li>Nella pagina FaBrary del mazzo, mostra le carte come immagini (non come lista).</li><li>Seleziona tutto (<code>Ctrl+A</code>, o <code>⌘+A</code> su Mac), copia (<code>Ctrl+C</code> o <code>⌘+C</code>), poi incolla il risultato nel campo qui sotto.</li><li><em>Facoltativo:</em> per stampare esattamente le versioni delle carte usate sulla pagina, aggiungi il criterio <strong>Come sulla pagina del mazzo importato</strong> alle <strong>Versioni preferite</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Español */
@@ -627,9 +619,7 @@ const STRINGS = {
     "header.subtitle": "Carga una decklist, elige un idioma, imprime proxies (9 por página)",
     "source.label": "Origen de la decklist",
     "source.manual": "Entrada manual",
-    "source.hint.manual": "Una carta por línea con su cantidad y, para las cartas impresas en varios colores, el color: «3 Flying Kick (red)». Una línea en blanco o una línea «Sideboard» inicia el banquillo.",
     "source.precon": "Preconstruidos",
-    "source.hint.precon": "Listas oficiales (tal como figuran en FaBrary), con la impresión original de cada carta. Las fichas que crea el mazo están incluidas.",
     "precon.search": "Nombre del mazo o de la edición…",
     "precon.type.all": "Todos los tipos",
     "precon.loading": "Cargando la lista de mazos preconstruidos…",
@@ -758,7 +748,7 @@ const STRINGS = {
     "opt.version.extended": "Ilustración extendida",
     "deck.fabrary": "Mazo de FaBrary",
     "err.data": "No se pudo cargar la base de datos de cartas ({msg}).",
-    "fabrary.help": "<p>FaBrary no permite que otros sitios lean sus mazos, así que una URL de FaBrary no se puede cargar aquí. Copia el mazo desde su página de FaBrary, de una de estas dos formas:</p><ul><li><strong>Con las impresiones del mazo</strong>: en la página del mazo, con las cartas mostradas como imágenes (no como lista), selecciónalo todo (<code>Ctrl+A</code>, o <code>⌘+A</code> en Mac) y copia (<code>Ctrl+C</code> o <code>⌘+C</code>). Después pega el resultado en el cuadro de abajo y añade el criterio <strong>Como en la página del mazo importado</strong> a <strong>Versiones preferidas</strong> para imprimir exactamente esas versiones.</li><li><strong>Sin las impresiones</strong>: abre el menú <strong>⋮</strong> (Deck actions) y haz clic en <strong>Copy card list</strong>.</li></ul>",
+    "fabrary.help": "<p>FaBrary no permite que otros sitios lean sus mazos. Copia el mazo desde su página de FaBrary:</p><ol><li>En la página del mazo en FaBrary, muestra las cartas como imágenes (no como lista).</li><li>Selecciónalo todo (<code>Ctrl+A</code>, o <code>⌘+A</code> en Mac), copia (<code>Ctrl+C</code> o <code>⌘+C</code>) y pega el resultado en el cuadro de abajo.</li><li><em>Opcional:</em> para imprimir exactamente las versiones de las cartas usadas en la página, añade el criterio <strong>Como en la página del mazo importado</strong> a <strong>Versiones preferidas</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- 日本語 */
@@ -772,9 +762,7 @@ const STRINGS = {
     "header.subtitle": "デッキリストを読み込み、言語を選んでプロキシを印刷（1ページに9枚）",
     "source.label": "デッキリストの取得元",
     "source.manual": "手動入力",
-    "source.hint.manual": "1行に1枚、枚数を付けて入力します。複数の色があるカードは色も付けます（「3 Flying Kick (red)」）。空行または「Sideboard」の行からサイドボードになります。",
     "source.precon": "構築済みデッキ",
-    "source.hint.precon": "公式デッキリスト（FaBrary掲載のもの）。各カードは元の版で読み込まれ、デッキが生成するトークンも含まれます。",
     "precon.search": "デッキ名またはセット名…",
     "precon.type.all": "すべての種類",
     "precon.loading": "構築済みデッキの一覧を読み込み中…",
@@ -901,7 +889,7 @@ const STRINGS = {
     "opt.version.extended": "拡張アート",
     "deck.fabrary": "FaBraryデッキ",
     "err.data": "カードデータベースを読み込めませんでした（{msg}）。",
-    "fabrary.help": "<p>FaBraryは他のサイトからデッキを読み込めないため、FaBraryのURLはここでは読み込めません。代わりに、FaBraryのデッキページから次のどちらかの方法でコピーしてください：</p><ul><li><strong>デッキの版も含める</strong>：デッキページでカードを画像表示（リスト表示ではなく）にして、すべて選択（<code>Ctrl+A</code>、Macでは <code>⌘+A</code>）し、コピー（<code>Ctrl+C</code> または <code>⌘+C</code>）します。その結果を下の欄に貼り付け、<strong>優先するバージョン</strong>に条件<strong>インポートしたデッキページと同じ</strong>を追加すると、その版のとおりに印刷できます。</li><li><strong>版を含めない</strong>：<strong>⋮</strong> メニュー（Deck actions）を開き、<strong>Copy card list</strong> をクリックします。</li></ul>",
+    "fabrary.help": "<p>FaBraryは他のサイトからデッキを読み込めません。代わりに、FaBraryのデッキページからコピーしてください：</p><ol><li>FaBraryのデッキページで、カードを画像表示（リスト表示ではなく）にします。</li><li>すべて選択（<code>Ctrl+A</code>、Macでは <code>⌘+A</code>）してコピー（<code>Ctrl+C</code> または <code>⌘+C</code>）し、その結果を下の欄に貼り付けます。</li><li><em>任意：</em>ページで使われているカードの版のとおりに印刷するには、<strong>優先するバージョン</strong>に条件<strong>インポートしたデッキページと同じ</strong>を追加します。</li></ol>",
   },
 
 };

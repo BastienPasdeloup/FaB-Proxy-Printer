@@ -11,18 +11,20 @@ with the same features.
 1. Pick the **decklist source** tab: **FaBrary**, **Precons** or **Manual entry**. Only the active
    tab is read, and the tab is remembered in the browser.
    - **FaBrary** decks cannot be read from their URL: FaBrary does not let other sites read its
-     decks. Its tab gives two ways to copy a deck, above its paste box:
-     - *with the deck's printings*: on the deck page, with its cards shown as images, select
-       everything (Ctrl/⌘ + A), copy and paste. None of FaBrary's exports says which printing of
-       each card a deck uses; only the page does, through its card images, which are named after
-       the printing. The pasted page is turned into a list with those printings
-       (`3x Bittering Thorns [ASR007]`), its inventory as the sideboard;
-     - *without them*: in the **⋮** (*Deck actions*) menu, **Copy card list**, and paste.
+     decks. Its tab gives the steps above its paste box (the other tabs only have their field):
+     1. on the deck's FaBrary page, show the cards as images (not as a list);
+     2. select everything (Ctrl/⌘ + A), copy, and paste in the box;
+     3. optionally, add the *As on the imported deck page* criterion (see **Preferred
+        versions**) to print exactly the printings the page shows.
 
-     The first way ends by pointing to the *As on the imported deck page* criterion (see
-     **Preferred versions**), which prints exactly the printings of a pasted page.
+     None of FaBrary's exports says which printing of each card a deck uses; only the page does,
+     through its card images, which are named after the printing. The pasted page is turned into
+     a list with those printings (`3x Bittering Thorns [ASR007]`), its inventory as the
+     sideboard.
 
-     The address of FaBrary's *Print on Flesh Proxy* link (`…?id=1HP089,ASR009,ASR009,…`, one
+     The list given by **Copy card list**, in the page's **⋮** (*Deck actions*) menu, can be
+     pasted as well: it has the cards without their printings. The address of FaBrary's *Print
+     on Flesh Proxy* link (`…?id=1HP089,ASR009,ASR009,…`, one
      printing id per copy) is read too, but those are printings FaBrary picks for that proxy
      site, not the deck page's. A link built the same way to this site
      (`…/FaB-Proxy-Printer/?id=ASR009,ASR009,…`) opens with that list ready to load.
