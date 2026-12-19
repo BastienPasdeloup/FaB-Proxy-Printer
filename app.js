@@ -2,7 +2,7 @@
 
 /* ============================================================
  * FaB Proxy Printer
- * - Load a Flesh and Blood decklist: a card list or a proxy link copied
+ * - Load a Flesh and Blood decklist: a deck page or a card list copied
  *   from FaBrary, a preconstructed deck, or a list typed by hand
  * - Show every card in a chosen language, from Legend Story Studios'
  *   own scans
@@ -459,7 +459,9 @@ function findPrint(id) {
  * ---------------------------------------------------------- */
 
 // FaBrary's "Print on Flesh Proxy" link (…?id=1HP089,ASR009,ASR009,…) lists
-// one printing id per copy; a bare list of ids works too.
+// one printing id per copy; a bare list of ids works too. Those are
+// printings FaBrary picks for the proxy site, not the ones its deck page
+// shows (see fabraryPageList for those).
 function parsePrintIds(text) {
   const s = text.trim();
   let list = null;
@@ -476,6 +478,48 @@ function parsePrintIds(text) {
   }
   const entries = [...counts].map(([id, qty]) => ({ name: id, printId: id, qty, section: "mainboard" }));
   return { title: t("deck.fabrary"), entries, sortByType: true, hasPrints: true };
+}
+
+// A FaBrary deck page copied whole (select all, copy), as the clipboard
+// gives it in HTML: the only place where FaBrary tells which printing of
+// each card the deck uses. Each copy is an image named after its printing
+// (…/cards/ASR007.webp, the card's name as alternative text), under the
+// heading of its group ("Arena (5)", "Deck (60 / 60)", "Inventory (3)").
+// Returns the deck as a list this page reads ("3x Bittering Thorns
+// [ASR007]"), or null when the HTML holds no such image.
+const FABRARY_CARD_IMAGE = /content\.fabrary\.net\/cards\/([A-Za-z0-9_-]{4,})\.[a-z]+/i;
+function fabraryPageList(html) {
+  if (!FABRARY_CARD_IMAGE.test(html)) return null;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const groups = [];
+  let title = "";
+  for (const el of doc.querySelectorAll("h1, h2, h3, h4, h5, h6, img")) {
+    if (el.tagName !== "IMG") {
+      const text = el.textContent.replace(/\s+/g, " ").trim();
+      const counted = text.match(/^(.*\S)\s*[(（]\s*\d+(?:\s*\/\s*\d+)?\s*[)）]$/);
+      if (counted) groups.push({ head: counted[1], cards: new Map() });
+      else if (!groups.length && text) title = text; // the deck's name comes last
+      continue;
+    }
+    const m = (el.getAttribute("src") || "").match(FABRARY_CARD_IMAGE);
+    if (!m) continue;
+    if (!groups.length) groups.push({ head: "", cards: new Map() });
+    const cards = groups[groups.length - 1].cards;
+    const item = cards.get(m[1]) || { qty: 0, name: (el.getAttribute("alt") || "").replace(/\s+/g, " ").trim() };
+    item.qty++;
+    cards.set(m[1], item);
+  }
+  const lines = [];
+  if (title) lines.push(`Name: ${title}`);
+  for (const g of groups) {
+    if (!g.cards.size) continue;
+    const head = /^(inventor|inventai|inventár|side)/i.test(g.head) ? "Sideboard"
+      : /^(extra|token|jeton)/i.test(g.head) ? "Extras"
+        : /^arena/i.test(g.head) ? "Arena cards" : "Deck cards";
+    lines.push("", head);
+    for (const [id, { qty, name }] of g.cards) lines.push(`${qty}x ${name ? `${name} ` : ""}[${id}]`);
+  }
+  return lines.join("\n").trim();
 }
 
 // FaBrary's "Copy card list" ("Name: …", "Hero: …", "Arena cards",
@@ -518,7 +562,7 @@ function parseDeckText(text) {
     // FaBrary's "inventory" holds the cards registered beside the deck
     if (/^(sideboard|side|sb|inventory)\b/i.test(line)) { section = "sideboard"; continue; }
     if (/^(maybe|maybeboard|considering)\b/i.test(line)) { section = "maybeboard"; continue; }
-    if (/^(deck|main|mainboard|maindeck|arena|equipment|weapons?)\b[^:]*:?$/i.test(line)) {
+    if (/^(deck|main|mainboard|maindeck|arena|equipment|weapons?|extras?|tokens?)\b[^:]*:?$/i.test(line)) {
       if (/^(arena|deck) cards/i.test(line)) rich = true;
       section = "mainboard";
     }
@@ -1574,7 +1618,7 @@ async function buildCardEntry(card, lang, prefPrint, setPrefs = {}) {
   // (setPrefs.criteria, see preferredPrint): a printing of that kind, in the
   // chosen language if there is one, else in English ("deck": the decklist's
   // own printing). Then the fewest translations: with a decklist that names
-  // printings (a FaBrary proxy link, a precon), that printing in the chosen
+  // printings (a pasted FaBrary deck page, a precon), that printing in the chosen
   // language, else any print in the chosen language, else that printing in
   // English (overlay).
   // Then the deck's own sets (setPrefs.last: a precon's). Without any of
@@ -1624,7 +1668,7 @@ function printedNameOf(entry) {
 // The printing asked for by the "Preferred versions" criteria, tried in the
 // user's order (the first one the card has a printing for wins), or null
 // when it has none of them (it then gets the fewest translations).
-// - deck: the decklist's own printing (a FaBrary proxy link, a precon, a
+// - deck: the decklist's own printing (a pasted FaBrary deck page, a precon, a
 //   list with printing ids), in the chosen language when it was printed in
 //   it, else in English
 // - extended: extended-art printings
@@ -1816,9 +1860,16 @@ function resolveEntry(e, lang) {
     card = pref?.card || null;
   } else {
     card = findCard(e.name, e.color, lang);
-    if (card && e.print) {
+    if (e.print) {
+      // A printing id also tells the color a bare name leaves out ("Flying
+      // Kick [CRU065]" is the blue one), and the card when the name is not
+      // one we know ("[CRU065]" alone)
       const p = findPrint(e.print);
-      if (p && p.card === card) pref = p;
+      const sameName = p && card && !e.color && nameKey(p.card.n) === nameKey(card.n);
+      if (p && (p.card === card || sameName || !card)) {
+        pref = p;
+        card = p.card;
+      }
     }
     if (!card && /\d/.test(e.name) && /^[A-Za-z0-9_-]{4,}$/.test(e.name)) {
       pref = findPrint(e.name); // a bare printing id
@@ -3393,7 +3444,7 @@ async function renderPrecons() {
 // Which of the optional controls are relevant right now:
 // - the translator only matters when the cards are not kept in English,
 // - the "As on the imported deck page" criterion needs a source that gives
-//   the printing of each card (a FaBrary proxy link, a precon, or a list
+//   the printing of each card (a pasted FaBrary deck page, a precon, or a list
 //   with printing ids), or a loaded list that has them; once added, its
 //   chip stays,
 // - the sideboard and "Considering" filters are only offered once the deck
@@ -3445,6 +3496,15 @@ function refreshDeckBoards() {
 }
 
 $("deck-text").addEventListener("input", () => { updateOptionalControls(); refreshDeckBoards(); });
+// A FaBrary deck page pasted whole: its list, with the printings its images
+// show, replaces what the clipboard holds as plain text (the page's text)
+$("deck-text").addEventListener("paste", (e) => {
+  const list = fabraryPageList(e.clipboardData?.getData("text/html") || "");
+  if (!list) return;
+  e.preventDefault();
+  e.target.value = list;
+  e.target.dispatchEvent(new Event("input", { bubbles: true }));
+});
 $("precon-search").addEventListener("input", renderPrecons);
 $("precon-type").addEventListener("change", renderPrecons);
 

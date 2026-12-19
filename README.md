@@ -11,18 +11,21 @@ with the same features.
 1. Pick the **decklist source** tab: **FaBrary**, **Precons** or **Manual entry**. Only the active
    tab is read, and the tab is remembered in the browser.
    - **FaBrary** decks cannot be read from their URL: FaBrary does not let other sites read its
-     decks. Its tab gives the steps above its paste box:
-     1. on the deck's FaBrary page, open the **⋮** (*Deck actions*) menu;
-     2. click **Copy card list** — or, to keep the exact printing of each card, right-click
-        **Print on Flesh Proxy** and copy the link address (that link lists one printing id per
-        copy: `…?id=1HP089,ASR002,ASR009,ASR009,…`);
-     3. paste it and **Load Cards**.
+     decks. Its tab gives two ways to copy a deck, above its paste box:
+     - *with the deck's printings*: on the deck page, with its cards shown as images, select
+       everything (Ctrl/⌘ + A), copy and paste. None of FaBrary's exports says which printing of
+       each card a deck uses; only the page does, through its card images, which are named after
+       the printing. The pasted page is turned into a list with those printings
+       (`3x Bittering Thorns [ASR007]`), its inventory as the sideboard;
+     - *without them*: in the **⋮** (*Deck actions*) menu, **Copy card list**, and paste.
 
-     The steps end by pointing to the *As on the imported deck page* criterion (see **Preferred
-     versions**), which prints exactly the printings the link gives.
+     Then **Load Cards**. The steps end by pointing to the *As on the imported deck page*
+     criterion (see **Preferred versions**), which prints exactly the printings of a pasted page.
 
-     A link built the same way to this site (`…/FaB-Proxy-Printer/?id=ASR009,ASR009,…`) opens with
-     that list ready to load.
+     The address of FaBrary's *Print on Flesh Proxy* link (`…?id=1HP089,ASR009,ASR009,…`, one
+     printing id per copy) is read too, but those are printings FaBrary picks for that proxy
+     site, not the deck page's. A link built the same way to this site
+     (`…/FaB-Proxy-Printer/?id=ASR009,ASR009,…`) opens with that list ready to load.
    - **Precons** lists the official preconstructed decks (blitz decks, armory decks, Silver Age
      decks, welcome decks…), searched by deck name, set code or set name, with a type filter. A
      precon loads with each card's own printing and ticks **Tokens**.
@@ -42,8 +45,8 @@ with the same features.
    **Preferred versions** is an ordered list of criteria (drag to reorder): *extended art*,
    *full art (Marvel)*, *alternate art*, *first printing*, *most recent printing*, *as on the
    imported deck page* (the printing the decklist gives, in the chosen language when it was
-   printed in it, else in English with the translation overlay; offered only with a FaBrary
-   proxy link, a precon or a list with printing ids, or a loaded list that has them), or *a
+   printed in it, else in English with the translation overlay; offered only with a pasted
+   FaBrary deck page, a precon or a list with printing ids, or a loaded list that has them), or *a
    specific set*. A card takes the first criterion it has a printing for. Cards no criterion
    matches get the fewest translations, with no setting: a scan in the chosen language whenever
    one exists (the decklist's own printing when it was printed in that language), else the
