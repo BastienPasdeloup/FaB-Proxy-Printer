@@ -38,10 +38,10 @@
       </svg>
       <span data-i18n="nav.star">Star on GitHub</span>
     </a>
-    <a class="gh-btn" href="https://bastienpasdeloup.github.io/MtG-Proxy-Printer/" target="_blank" rel="noopener"
-      data-i18n-title="nav.mtg.title">
-      <b class="emoji" aria-hidden="true">🃏</b>
-      <span>MtG Proxy Printer</span>
+    <!-- The sister site for Magic: The Gathering: its card emoji alone -->
+    <a class="gh-btn icon-only" href="https://bastienpasdeloup.github.io/MtG-Proxy-Printer/" target="_blank"
+      rel="noopener" data-i18n-title="nav.mtg.title" data-i18n-aria="nav.mtg.title">
+      <span class="gh-icon" aria-hidden="true">🃏</span>
     </a>
   </nav>
   <header>
@@ -108,7 +108,8 @@
         </div>
         <div class="control-row" id="version-row">
           <label for="criteria-add" data-i18n="ctrl.version">Preferred versions</label>
-          <!-- Criteria tried in order, then the fallback choice -->
+          <!-- Criteria tried in order; cards none of them matches get the
+               fewest translations -->
           <div class="criteria-line">
             <span id="criteria-chips" class="chip-list"></span>
             <select id="criteria-add">
@@ -118,12 +119,8 @@
               <option value="altart" data-i18n="opt.version.altart">Alternate art</option>
               <option value="first" data-i18n="opt.version.first">First printing</option>
               <option value="recent" data-i18n="opt.version.recent">Most recent printing</option>
+              <option value="deck" data-i18n="opt.version.deck">As on the imported deck page</option>
               <option value="sets" data-i18n="opt.version.sets">A specific set…</option>
-            </select>
-            <span id="criteria-else" class="criteria-else hidden" data-i18n="ctrl.version.else">otherwise</span>
-            <select id="preferred-version">
-              <option value="language" data-i18n="opt.version.language">Fewest translations (favors scans available in the chosen language)</option>
-              <option value="source" data-i18n="opt.version.source">As on the deck page (same artworks, more translated cards)</option>
             </select>
           </div>
         </div>

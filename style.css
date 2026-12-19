@@ -64,10 +64,15 @@ header {
   fill: var(--accent);
 }
 /* Emoji standing for an icon in a button (link to the sister site) */
-.gh-btn .emoji {
-  font-size: 1.05rem;
-  font-weight: normal;
+.gh-btn .gh-icon {
+  font-size: 1rem;
   line-height: 1;
+}
+/* No text line to set its height: as tall as the other buttons */
+.gh-btn.icon-only {
+  align-self: stretch;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 /* Interface-language picker (flag button + dropdown), left of the GitHub
    buttons. Flag emoji fall back to the country letters on platforms that do
@@ -120,7 +125,7 @@ header {
 
 /* Below this width the buttons no longer fit beside the centered title (in
    the longest interface language): the title moves under them */
-@media (max-width: 1640px) {
+@media (max-width: 1400px) {
   header { padding-top: 3.7rem; }
 }
 @media (max-width: 560px) {
@@ -128,6 +133,7 @@ header {
   .gh-btn { padding: 0.45rem; }
   /* the flag is the button's only content: keep it visible */
   #ui-lang-btn .flag { display: inline; }
+  .gh-btn .gh-icon { display: inline; }
 }
 
 header h1 {
@@ -521,23 +527,14 @@ summary {
   padding: 0.45rem 0.7rem;
 }
 
-/* Preferred versions: criteria chips in priority order, the menu to add
-   one, then the fallback; the specific sets field below works the same */
+/* Preferred versions: criteria chips in priority order, then the menu to
+   add one; the specific sets field below works the same */
 .criteria-line,
 .prefset-box {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-}
-
-#preferred-version {
-  flex: 0 1 auto;
-}
-
-.criteria-else {
-  color: var(--muted);
-  font-size: 0.9rem;
 }
 
 .chip-list {

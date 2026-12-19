@@ -1561,7 +1561,7 @@ function overlayableFace(card, i, print) {
   return !print || !print.art.includes("F");
 }
 
-async function buildCardEntry(card, lang, prefPrint, versionMode = "language", setPrefs = {}) {
+async function buildCardEntry(card, lang, prefPrint, setPrefs = {}) {
   // The version picker offers the chosen language's printings AND the English
   // ones (translated on the fly), oldest release first.
   let prints = card.prints.filter((p) => p.lang === "en" || p.lang === lang);
@@ -1572,12 +1572,11 @@ async function buildCardEntry(card, lang, prefPrint, versionMode = "language", s
 
   // Default print selection. The user's preferred versions come first
   // (setPrefs.criteria, see preferredPrint): a printing of that kind, in the
-  // chosen language if there is one, else in English. Then, with a decklist
-  // that names printings (a FaBrary proxy link, a precon):
-  // - "language" mode: that printing in the chosen language, else any print
-  //   in the chosen language, else that printing in English (overlay).
-  // - "source" mode: that printing in the chosen language (same artwork),
-  //   else that printing in English (overlay).
+  // chosen language if there is one, else in English ("deck": the decklist's
+  // own printing). Then the fewest translations: with a decklist that names
+  // printings (a FaBrary proxy link, a precon), that printing in the chosen
+  // language, else any print in the chosen language, else that printing in
+  // English (overlay).
   // Then the deck's own sets (setPrefs.last: a precon's). Without any of
   // these: best print in the language, else English.
   const inSets = (codes) => {
@@ -1589,12 +1588,15 @@ async function buildCardEntry(card, lang, prefPrint, versionMode = "language", s
     }
     return null;
   };
-  let best = preferredPrint(card, prints, lang, setPrefs, inSets);
+  const twin = (l) =>
+    prefPrint && prints.find((p) => p.lang === l && baseId(p.id) === baseId(prefPrint.id));
+  const deckEnglish = () => twin("en") || (prints.includes(prefPrint) ? prefPrint : null);
+  const deckPrint = () => twin(lang) || deckEnglish();
+  let best = preferredPrint(card, prints, lang, setPrefs, inSets, deckPrint);
   if (!best && prefPrint) {
-    const twin = (l) => prints.find((p) => p.lang === l && baseId(p.id) === baseId(prefPrint.id));
     best = twin(lang);
-    if (!best && versionMode === "language" && langPrints.length) best = bestOf(langPrints);
-    if (!best) best = twin("en") || (prints.includes(prefPrint) ? prefPrint : null);
+    if (!best && langPrints.length) best = bestOf(langPrints);
+    if (!best) best = deckEnglish();
   }
   if (!best) best = inSets(setPrefs.last);
   if (!best) best = bestOf(langPrints.length ? langPrints : engPrints.length ? engPrints : prints);
@@ -1621,15 +1623,18 @@ function printedNameOf(entry) {
 
 // The printing asked for by the "Preferred versions" criteria, tried in the
 // user's order (the first one the card has a printing for wins), or null
-// when it has none of them (it then gets the fallback choice).
+// when it has none of them (it then gets the fewest translations).
+// - deck: the decklist's own printing (a FaBrary proxy link, a precon, a
+//   list with printing ids), in the chosen language when it was printed in
+//   it, else in English
 // - extended: extended-art printings
 // - fullart: full-art printings (Marvels)
 // - altart: alternate art or alternate border
 // - first / recent: its first / latest printing
 // - set:<code>: its printing in that set
-function preferredPrint(card, prints, lang, setPrefs, inSets) {
+function preferredPrint(card, prints, lang, setPrefs, inSets, deckPrint) {
   for (const mode of setPrefs.criteria || []) {
-    const hit = criterionPrint(mode, prints, lang, inSets);
+    const hit = mode === "deck" ? deckPrint() : criterionPrint(mode, prints, lang, inSets);
     if (hit) return hit;
   }
   return null;
@@ -1769,14 +1774,17 @@ let currentLang = "en";
 // sets (a precon's) and the entries its board options left out
 let deckState = { sortByType: false, sets: [], extra: [] };
 let editMode = false; // a list is loaded: the options edit it as a whole
+// The deck entered (or the list loaded) gives each card's printing: the
+// "As on the imported deck page" criterion is offered
+let deckGivesPrints = false;
 // Preferred versions the list was built with (snapshot of the controls taken
 // by Load / Update): retries and cards added with "+" follow the same rules
 // even if the controls were changed since without updating the list.
 // Also the language, translator and tokens choice, to tell what an update
 // changes.
-let pageRules = { criteria: [], fallback: "language", lang: "en", translator: "",
+let pageRules = { criteria: [], lang: "en", translator: "",
   tokens: false, sideboard: true, maybeboard: false };
-const currentRules = () => ({ criteria: [...versionCriteria], fallback: fallbackPref(),
+const currentRules = () => ({ criteria: [...versionCriteria],
   lang: $("language").value, translator: $("translator").value, tokens: $("include-tokens").checked,
   sideboard: $("include-sideboard").checked, maybeboard: $("include-maybeboard").checked });
 // The "Also include" choices: changing only these needs no rebuild
@@ -1852,7 +1860,6 @@ async function loadEntries(entries, lang, sortByType = false, deckSets = []) {
   }
 
   const setPrefs = { criteria: pageRules.criteria, last: deckSets };
-  const versionMode = pageRules.fallback;
   const total = entries.length;
   let done = 0;
 
@@ -1861,7 +1868,7 @@ async function loadEntries(entries, lang, sortByType = false, deckSets = []) {
     let result = null;
     if (entry.card) {
       try {
-        result = await buildCardEntry(entry.card, lang, entry.pref, versionMode, setPrefs);
+        result = await buildCardEntry(entry.card, lang, entry.pref, setPrefs);
       } catch (e) {
         console.error(`Failed to build ${entry.name}:`, e);
       }
@@ -2890,7 +2897,7 @@ async function addCustomCard(name, qty = 1, { card = null, section = "mainboard"
   // The page's preferred versions, as when the list was loaded (a precon's
   // own sets included)
   const setPrefs = { criteria: pageRules.criteria, last: deckState.sets };
-  const built = await buildCardEntry(card, lang, pref, pageRules.fallback, setPrefs);
+  const built = await buildCardEntry(card, lang, pref, setPrefs);
 
   // Card already in the list: add a SECOND entry only if we can give it a
   // different artwork from every copy already present (another art
@@ -3384,13 +3391,11 @@ async function renderPrecons() {
 }
 
 // Which of the optional controls are relevant right now:
-// - the translator and the version preference only matter when the cards are
-//   not kept in English (in English the decklist's own printing is used, so
-//   there is nothing to translate),
-// - "As on the deck page" (preferred versions' fallback) needs a source that
-//   gives the printing of each card (a FaBrary proxy link, a precon, or a
-//   list with printing ids) and a card language other than English (in
-//   English it is the default choice),
+// - the translator only matters when the cards are not kept in English,
+// - the "As on the imported deck page" criterion needs a source that gives
+//   the printing of each card (a FaBrary proxy link, a precon, or a list
+//   with printing ids), or a loaded list that has them; once added, its
+//   chip stays,
 // - the sideboard and "Considering" filters are only offered once the deck
 //   entered is known to have that board, so with nothing (or nothing
 //   readable) entered only the tokens filter is left.
@@ -3401,13 +3406,8 @@ function updateOptionalControls() {
   const rich = !!precon || !!parsePrintIds(pasted) || /[[{]\s*[A-Za-z0-9_-]{4,}\s*[\]}]\s*$/m.test(pasted);
   const translating = $("language").value !== "en";
   $("translator-wrap").classList.toggle("hidden", !translating);
-  const sel = $("preferred-version");
-  sel.querySelector('option[value="source"]').hidden = !(rich && translating);
-  sel.value = fallbackPref();
-  // In English every printing is an English one: both fallbacks come down to
-  // the decklist's printing, else the best print, so there is nothing to pick
-  sel.classList.toggle("hidden", !translating);
-  showCriteriaElse();
+  deckGivesPrints = editMode ? cards.some((c) => c.deckPrint) : rich;
+  refreshCriteriaMenu();
   const boards = editMode ? loadedBoards() : deckBoards;
   $("sideboard-wrap").classList.toggle("hidden", !boards?.sideboard);
   $("maybeboard-wrap").classList.toggle("hidden", !boards?.maybeboard);
@@ -3448,35 +3448,24 @@ $("deck-text").addEventListener("input", () => { updateOptionalControls(); refre
 $("precon-search").addEventListener("input", renderPrecons);
 $("precon-type").addEventListener("change", renderPrecons);
 
-// Preferred versions: criteria tried in order (see preferredPrint), then a
-// fallback ("language": fewest translations, or "source": as on the deck
-// page). Both are remembered in the browser, the fallback per source tab.
-// A stored "source" stays while that option is unavailable, and comes back
-// with a deck that gives printings.
+// Preferred versions: criteria tried in order (see preferredPrint), then
+// the fewest translations. Remembered in the browser. The decklist's own
+// printings used to be a fallback choice ("source", stored per source tab):
+// where it was picked, it becomes a last criterion "deck".
 // A specific set is a criterion of its own ("set:<code>"), so sets can sit
 // between other criteria.
-const CRITERIA = ["extended", "fullart", "altart", "first", "recent"];
+const CRITERIA = ["extended", "fullart", "altart", "first", "recent", "deck"];
 const isCriterion = (c) => CRITERIA.includes(c) || /^set:[a-z0-9]+$/.test(c);
 let versionCriteria = [];
 try {
-  const stored = JSON.parse(localStorage.getItem("fab-proxy-criteria") || "[]");
-  if (Array.isArray(stored)) versionCriteria = [...new Set(stored.filter(isCriterion))];
+  let stored = JSON.parse(localStorage.getItem("fab-proxy-criteria") || "[]");
+  if (!Array.isArray(stored)) stored = [];
+  const fallbacks = Object.keys(localStorage).filter((k) => k.startsWith("fab-proxy-fallback-"));
+  if (fallbacks.some((k) => localStorage.getItem(k) === "source")) stored.push("deck");
+  fallbacks.forEach((k) => localStorage.removeItem(k));
+  versionCriteria = [...new Set(stored.filter(isCriterion))];
+  if (fallbacks.length) localStorage.setItem("fab-proxy-criteria", JSON.stringify(versionCriteria));
 } catch { /* private mode or bad value */ }
-
-const fallbackKey = () => `fab-proxy-fallback-${deckSource}`;
-function storedFallback() {
-  let v = null;
-  try { v = localStorage.getItem(fallbackKey()); } catch { /* private mode */ }
-  return v || "language";
-}
-function fallbackPref() {
-  const want = storedFallback();
-  const opt = $("preferred-version").querySelector(`option[value="${want}"]`);
-  return opt && !opt.hidden ? want : "language";
-}
-$("preferred-version").addEventListener("change", (e) => {
-  try { localStorage.setItem(fallbackKey(), e.target.value); } catch { /* private mode */ }
-});
 
 function saveCriteria() {
   try { localStorage.setItem("fab-proxy-criteria", JSON.stringify(versionCriteria)); } catch { /* private mode */ }
@@ -3527,19 +3516,20 @@ function renderCriteria() {
     saveCriteria();
     renderCriteria();
   });
-  // "A specific set…" can be added again and again, one set each time
-  const add = $("criteria-add");
-  for (const opt of add.options) {
-    if (opt.value && opt.value !== "sets") opt.hidden = versionCriteria.includes(opt.value);
-  }
-  add.value = "";
-  showCriteriaElse();
+  refreshCriteriaMenu();
 }
 
-// "otherwise", between the criteria and the fallback list, when both show
-function showCriteriaElse() {
-  $("criteria-else").classList.toggle("hidden",
-    !versionCriteria.length || $("language").value === "en");
+// The criteria not added yet ("A specific set…" can be added again and
+// again, one set each time); the decklist's printings only with a deck that
+// gives them
+function refreshCriteriaMenu() {
+  const add = $("criteria-add");
+  for (const opt of add.options) {
+    if (opt.value && opt.value !== "sets") {
+      opt.hidden = versionCriteria.includes(opt.value) || (opt.value === "deck" && !deckGivesPrints);
+    }
+  }
+  add.value = "";
 }
 $("criteria-add").addEventListener("change", async (e) => {
   const c = e.target.value;

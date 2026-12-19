@@ -18,6 +18,9 @@ with the same features.
         copy: `…?id=1HP089,ASR002,ASR009,ASR009,…`);
      3. paste it and **Load Cards**.
 
+     The steps end by pointing to the *As on the imported deck page* criterion (see **Preferred
+     versions**), which prints exactly the printings the link gives.
+
      A link built the same way to this site (`…/FaB-Proxy-Printer/?id=ASR009,ASR009,…`) opens with
      that list ready to load.
    - **Precons** lists the official preconstructed decks (blitz decks, armory decks, Silver Age
@@ -37,11 +40,14 @@ with the same features.
    the deck's cards create (they get their own category at the end of the grid, and go away when
    their last producing card is removed).
    **Preferred versions** is an ordered list of criteria (drag to reorder): *extended art*,
-   *full art (Marvel)*, *alternate art*, *first printing*, *most recent printing*, or *a specific
-   set*. A card takes the first criterion it has a printing for; the others fall back on the list
-   beside it: *as few translations as possible* (a scan in the chosen language whenever one
-   exists) or, with a source that names printings, *as on the deck page* (the same printing, in
-   the chosen language when it was printed in it).
+   *full art (Marvel)*, *alternate art*, *first printing*, *most recent printing*, *as on the
+   imported deck page* (the printing the decklist gives, in the chosen language when it was
+   printed in it, else in English with the translation overlay; offered only with a FaBrary
+   proxy link, a precon or a list with printing ids, or a loaded list that has them), or *a
+   specific set*. A card takes the first criterion it has a printing for. Cards no criterion
+   matches get the fewest translations, with no setting: a scan in the chosen language whenever
+   one exists (the decklist's own printing when it was printed in that language), else the
+   decklist's printing, or the most classic-looking one, in English with the overlay.
 3. **Load Cards**. Each card shows its picked printing; under it, a button opens a panel with the
    thumbnails of every printing (in the chosen language and in English), each with the badge it
    would get. `−` / `+` change the number of copies, `✕` removes the card, and the **+** tiles add
