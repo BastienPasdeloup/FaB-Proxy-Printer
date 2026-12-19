@@ -176,7 +176,7 @@ const STRINGS = {
     "opt.version.extended": "Extended art",
     "deck.fabrary": "FaBrary deck",
     "err.data": "The card database could not be loaded ({msg}).",
-    "fabrary.help": "<p>FaBrary does not let other sites read its decks. Copy the deck from its FaBrary page instead:</p><ol><li>On the deck's FaBrary page, show the cards as images (not as a list).</li><li>Select everything (<code>Ctrl+A</code>, or <code>⌘+A</code> on a Mac), copy (<code>Ctrl+C</code> or <code>⌘+C</code>), then paste the result in the box below.</li><li><em>Optional:</em> to print exactly the versions of the cards used on the page, add the <strong>As on the imported deck page</strong> criterion to <strong>Preferred versions</strong>.</li></ol>",
+    "fabrary.help": "<ol><li>On the deck's FaBrary page, show the cards as images (not as a list).</li><li>Select everything (<code>Ctrl+A</code>, or <code>⌘+A</code> on a Mac), copy (<code>Ctrl+C</code> or <code>⌘+C</code>), then paste the result in the box below.</li><li><em>Optional:</em> to print exactly the versions of the cards used on the page, add the <strong>As on the imported deck page</strong> criterion to <strong>Preferred versions</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Français */
@@ -319,7 +319,7 @@ const STRINGS = {
     "opt.version.extended": "Illustration étendue",
     "deck.fabrary": "Deck FaBrary",
     "err.data": "La base de cartes n'a pas pu être chargée ({msg}).",
-    "fabrary.help": "<p>FaBrary ne laisse pas les autres sites lire ses decks. Copiez plutôt le deck depuis sa page FaBrary :</p><ol><li>Sur la page FaBrary du deck, affichez les cartes en images (et non en liste).</li><li>Sélectionnez tout (<code>Ctrl+A</code>, ou <code>⌘+A</code> sur Mac), copiez (<code>Ctrl+C</code> ou <code>⌘+C</code>), puis collez le résultat dans le champ ci-dessous.</li><li><em>Facultatif :</em> pour imprimer exactement les versions des cartes utilisées sur la page, ajoutez le critère <strong>Comme sur la page du deck importé</strong> aux <strong>Versions préférées</strong>.</li></ol>",
+    "fabrary.help": "<ol><li>Sur la page FaBrary du deck, affichez les cartes en images (et non en liste).</li><li>Sélectionnez tout (<code>Ctrl+A</code>, ou <code>⌘+A</code> sur Mac), copiez (<code>Ctrl+C</code> ou <code>⌘+C</code>), puis collez le résultat dans le champ ci-dessous.</li><li><em>Facultatif :</em> pour imprimer exactement les versions des cartes utilisées sur la page, ajoutez le critère <strong>Comme sur la page du deck importé</strong> aux <strong>Versions préférées</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Deutsch */
@@ -462,7 +462,7 @@ const STRINGS = {
     "opt.version.extended": "Erweiterte Illustration",
     "deck.fabrary": "FaBrary-Deck",
     "err.data": "Die Kartendatenbank konnte nicht geladen werden ({msg}).",
-    "fabrary.help": "<p>FaBrary lässt andere Websites seine Decks nicht lesen. Kopiere das Deck stattdessen von seiner FaBrary-Seite:</p><ol><li>Zeige auf der FaBrary-Seite des Decks die Karten als Bilder an (nicht als Liste).</li><li>Wähle alles aus (<code>Strg+A</code>, auf dem Mac <code>⌘+A</code>), kopiere (<code>Strg+C</code> oder <code>⌘+C</code>) und füge das Ergebnis in das Feld unten ein.</li><li><em>Optional:</em> Um genau die Versionen der Karten zu drucken, die auf der Seite verwendet werden, füge unter <strong>Bevorzugte Versionen</strong> das Kriterium <strong>Wie auf der importierten Deck-Seite</strong> hinzu.</li></ol>",
+    "fabrary.help": "<ol><li>Zeige auf der FaBrary-Seite des Decks die Karten als Bilder an (nicht als Liste).</li><li>Wähle alles aus (<code>Strg+A</code>, auf dem Mac <code>⌘+A</code>), kopiere (<code>Strg+C</code> oder <code>⌘+C</code>) und füge das Ergebnis in das Feld unten ein.</li><li><em>Optional:</em> Um genau die Versionen der Karten zu drucken, die auf der Seite verwendet werden, füge unter <strong>Bevorzugte Versionen</strong> das Kriterium <strong>Wie auf der importierten Deck-Seite</strong> hinzu.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Italiano */
@@ -605,7 +605,7 @@ const STRINGS = {
     "opt.version.extended": "Illustrazione estesa",
     "deck.fabrary": "Mazzo FaBrary",
     "err.data": "Impossibile caricare il database delle carte ({msg}).",
-    "fabrary.help": "<p>FaBrary non permette ad altri siti di leggere i suoi mazzi. Copia invece il mazzo dalla sua pagina FaBrary:</p><ol><li>Nella pagina FaBrary del mazzo, mostra le carte come immagini (non come lista).</li><li>Seleziona tutto (<code>Ctrl+A</code>, o <code>⌘+A</code> su Mac), copia (<code>Ctrl+C</code> o <code>⌘+C</code>), poi incolla il risultato nel campo qui sotto.</li><li><em>Facoltativo:</em> per stampare esattamente le versioni delle carte usate sulla pagina, aggiungi il criterio <strong>Come sulla pagina del mazzo importato</strong> alle <strong>Versioni preferite</strong>.</li></ol>",
+    "fabrary.help": "<ol><li>Nella pagina FaBrary del mazzo, mostra le carte come immagini (non come lista).</li><li>Seleziona tutto (<code>Ctrl+A</code>, o <code>⌘+A</code> su Mac), copia (<code>Ctrl+C</code> o <code>⌘+C</code>), poi incolla il risultato nel campo qui sotto.</li><li><em>Facoltativo:</em> per stampare esattamente le versioni delle carte usate sulla pagina, aggiungi il criterio <strong>Come sulla pagina del mazzo importato</strong> alle <strong>Versioni preferite</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- Español */
@@ -748,7 +748,7 @@ const STRINGS = {
     "opt.version.extended": "Ilustración extendida",
     "deck.fabrary": "Mazo de FaBrary",
     "err.data": "No se pudo cargar la base de datos de cartas ({msg}).",
-    "fabrary.help": "<p>FaBrary no permite que otros sitios lean sus mazos. Copia el mazo desde su página de FaBrary:</p><ol><li>En la página del mazo en FaBrary, muestra las cartas como imágenes (no como lista).</li><li>Selecciónalo todo (<code>Ctrl+A</code>, o <code>⌘+A</code> en Mac), copia (<code>Ctrl+C</code> o <code>⌘+C</code>) y pega el resultado en el cuadro de abajo.</li><li><em>Opcional:</em> para imprimir exactamente las versiones de las cartas usadas en la página, añade el criterio <strong>Como en la página del mazo importado</strong> a <strong>Versiones preferidas</strong>.</li></ol>",
+    "fabrary.help": "<ol><li>En la página del mazo en FaBrary, muestra las cartas como imágenes (no como lista).</li><li>Selecciónalo todo (<code>Ctrl+A</code>, o <code>⌘+A</code> en Mac), copia (<code>Ctrl+C</code> o <code>⌘+C</code>) y pega el resultado en el cuadro de abajo.</li><li><em>Opcional:</em> para imprimir exactamente las versiones de las cartas usadas en la página, añade el criterio <strong>Como en la página del mazo importado</strong> a <strong>Versiones preferidas</strong>.</li></ol>",
   },
 
   /* ---------------------------------------------------------- 日本語 */
@@ -889,7 +889,7 @@ const STRINGS = {
     "opt.version.extended": "拡張アート",
     "deck.fabrary": "FaBraryデッキ",
     "err.data": "カードデータベースを読み込めませんでした（{msg}）。",
-    "fabrary.help": "<p>FaBraryは他のサイトからデッキを読み込めません。代わりに、FaBraryのデッキページからコピーしてください：</p><ol><li>FaBraryのデッキページで、カードを画像表示（リスト表示ではなく）にします。</li><li>すべて選択（<code>Ctrl+A</code>、Macでは <code>⌘+A</code>）してコピー（<code>Ctrl+C</code> または <code>⌘+C</code>）し、その結果を下の欄に貼り付けます。</li><li><em>任意：</em>ページで使われているカードの版のとおりに印刷するには、<strong>優先するバージョン</strong>に条件<strong>インポートしたデッキページと同じ</strong>を追加します。</li></ol>",
+    "fabrary.help": "<ol><li>FaBraryのデッキページで、カードを画像表示（リスト表示ではなく）にします。</li><li>すべて選択（<code>Ctrl+A</code>、Macでは <code>⌘+A</code>）してコピー（<code>Ctrl+C</code> または <code>⌘+C</code>）し、その結果を下の欄に貼り付けます。</li><li><em>任意：</em>ページで使われているカードの版のとおりに印刷するには、<strong>優先するバージョン</strong>に条件<strong>インポートしたデッキページと同じ</strong>を追加します。</li></ol>",
   },
 
 };
