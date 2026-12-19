@@ -97,6 +97,14 @@ cd tools && npm install && node build-data.mjs
   language, and the type and keyword vocabulary derived from them.
 - `data/precons.json`: the preconstructed decklists, from `tools/precons-source.json`.
 
+`tools/precons-source.json` is kept by hand: one entry per deck, with the id of its page on FaBrary
+(`fabrary.net/decks/<id>`, as listed by the `@flesh-and-blood/cards` package for each
+preconstructed product), its name and one printing id per copy, as that page shows them. A new
+preconstructed product appears in the **Precons** tab once its entry is added there. The other
+files need nothing: new sets, printings and translations come with the daily rebuild.
+`tools/scan-check.json` remembers which localized printings were found to only have the English
+scan (they are left out), so that only new products are checked.
+
 The workflow in `.github/workflows/deploy.yml` rebuilds this snapshot every day and at each push,
 then publishes the site to the `gh-pages` branch (if a source is unreachable, the snapshot
 committed here is published as it is).
