@@ -1,0 +1,1359 @@
+:root {
+  --bg: #14161d;
+  --panel: #1e2230;
+  --panel-2: #262b3d;
+  --border: #363d55;
+  --text: #e8e9f0;
+  --muted: #9aa0b5;
+  --accent: #c9a84c;
+  --accent-dark: #a8892f;
+  --danger: #d05555;
+  --green: #4caf7d;
+  --blue: #5a8fd0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+header {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+}
+
+#gh-links {
+  position: fixed;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.gh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.gh-btn:hover {
+  background: var(--panel);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.gh-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--accent);
+}
+/* Interface-language picker (flag button + dropdown), left of the GitHub
+   buttons. Flag emoji fall back to the country letters on platforms that do
+   not draw them (Windows), so the language code is always shown too. */
+#ui-lang {
+  position: relative;
+}
+#ui-lang-btn {
+  font-family: inherit;
+  cursor: pointer;
+}
+#ui-lang .flag {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+#ui-lang-menu {
+  /* right-anchored: the nav sits against the right edge of the window, so a
+     left-anchored menu would overflow it on narrow screens */
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  min-width: 10.5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+#ui-lang-menu li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.4rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#ui-lang-menu li:hover {
+  background: var(--panel);
+}
+#ui-lang-menu li.current {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .gh-btn span { display: none; }
+  .gh-btn { padding: 0.45rem; }
+  /* the flag is the button's only content: keep it visible */
+  #ui-lang-btn .flag { display: inline; }
+}
+
+header h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: 0.02em;
+}
+
+header h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+header h1 a:hover {
+  color: var(--accent);
+}
+
+.subtitle {
+  color: var(--muted);
+  margin: 0.4rem 0 0;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* The last panel's bottom margin would add to the footer's own padding:
+   drop it so the gap above the footer matches the one under the header. */
+main > :last-child,
+#side > :last-child {
+  margin-bottom: 0;
+}
+
+/* Start page: only the load box. Print settings and legend come with a
+   loaded deck. */
+main:not(.loaded) .print-panel,
+main:not(.loaded) .legend {
+  display: none;
+}
+
+/* Loaded deck: boxes in a column on the left (a third), cards on the right.
+   The column follows the cards as they scroll; app.js sets its sticky top
+   so that, when taller than the window, it scrolls along until its end
+   shows, then stays there (and the same way back up). */
+main.loaded {
+  max-width: 1600px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+main.loaded #side {
+  position: sticky;
+  top: 1rem;
+}
+
+main.loaded #deck-section {
+  min-width: 0;
+}
+
+/* Narrow windows: one column again, the cards right under the edit box */
+@media (max-width: 900px) {
+  main.loaded {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  main.loaded #side {
+    display: contents;
+  }
+
+  main.loaded #controls { order: 1; }
+  main.loaded #deck-section { order: 2; margin-bottom: 1.5rem; }
+  main.loaded .print-panel { order: 3; }
+  main.loaded .legend { order: 4; margin-bottom: 0; }
+}
+
+/* Every box (deck, print settings, legend, popups) shares the print
+   settings look: gold border, gold title with an icon */
+.panel {
+  background: var(--panel);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Buttons sit at the bottom of their box, centered; the box ends with
+   them (the status line below the load button only takes room when shown) */
+#load-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0;
+}
+
+#retry-btn {
+  display: block;
+  margin: 0.8rem auto 0;
+}
+
+.legend ul:last-child > li:last-child {
+  margin-bottom: 0;
+}
+
+#controls-title,
+.print-panel h3,
+.legend h3,
+dialog h3 {
+  margin: 0 0 0.9rem;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+#controls-title::before {
+  content: "📋 ";
+}
+
+#controls-title.editing::before {
+  content: "✏️ ";
+}
+
+.legend h3:first-child::before {
+  content: "📖 ";
+}
+
+.legend ul + h3::before {
+  content: "💡 ";
+}
+
+.control-row {
+  margin-bottom: 1rem;
+}
+
+.control-row:last-child {
+  margin-bottom: 0;
+}
+
+.control-row.inline > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* One box per line, like the print settings */
+.include-checks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.control-row.inline {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.control-row.inline > div:first-child {
+  flex: none;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.hint {
+  font-weight: normal;
+  opacity: 0.8;
+}
+
+input[type="url"],
+input[type="search"],
+select,
+textarea {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 0.55rem 0.8rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+/* Every dropdown has the print settings' size, and is as wide as its
+   longest option, but never wider than its box (longer labels get cut) */
+select {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+input[type="url"] {
+  width: 100%;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  margin-top: 0.5rem;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+details {
+  margin-bottom: 1rem;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Decklist source: one tab per site, plus manual entry. Only the active
+   tab's input is read. */
+.field-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+/* Tabs sit on the panel's top border; the active one opens into it, marked
+   by a thin accent line on top */
+.source-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: -1px;
+}
+
+.source-tab {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  color: var(--muted);
+  padding: 0.45rem 0.95rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.source-tab:hover {
+  color: var(--text);
+}
+
+.source-tab[aria-selected="true"] {
+  background: var(--panel-2);
+  color: var(--text);
+  border-bottom-color: var(--panel-2);
+  box-shadow: inset 0 2px 0 var(--accent);
+  font-weight: 600;
+}
+
+.source-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.source-panel {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 0 8px 8px 8px;
+  padding: 0.9rem 1rem;
+}
+
+.source-panel textarea {
+  margin-top: 0;
+}
+
+.source-panel input,
+.source-panel select,
+.source-panel textarea {
+  background: var(--panel);
+}
+
+.source-panel .precon-item:hover,
+.source-panel .precon-item[aria-selected="true"] {
+  background: var(--panel);
+}
+
+/* Each tab's text (URL label, hint, Moxfield steps): plain text above its field */
+.source-text {
+  display: block;
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.source-text p {
+  margin: 0 0 0.4rem;
+}
+
+.source-text ol {
+  margin: 0.2rem 0 0.5rem;
+  padding-left: 1.4rem;
+}
+
+.source-text li {
+  margin: 0.2rem 0;
+}
+
+.source-text code {
+  background: var(--panel-2);
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+/* Precons: search + type filter, then the matching decks */
+.precon-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.precon-filters input {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.precon-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.precon-results li + li {
+  border-top: 1px solid var(--border);
+}
+
+.precon-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.1rem 0.8rem;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+
+.precon-item:hover {
+  background: var(--panel-2);
+}
+
+.precon-item[aria-selected="true"] {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.precon-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: normal;
+}
+
+.precon-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0.45rem 0.7rem;
+}
+
+/* Preferred versions: criteria chips in priority order, the menu to add
+   one, then the fallback; the specific sets field below works the same */
+.criteria-line,
+.prefset-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+#preferred-version {
+  flex: 0 1 auto;
+}
+
+.criteria-else {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.chip-list {
+  display: contents;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--panel-2);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0.2rem 0.3rem 0.2rem 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chip[draggable="true"] {
+  cursor: grab;
+}
+
+.chip.dragging {
+  opacity: 0.4;
+}
+
+.chip button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+  cursor: pointer;
+}
+
+.chip button:hover {
+  color: var(--danger);
+}
+
+#prefset-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 0.35rem 0 0;
+}
+
+/* Narrow screens: the tabs wrap, so they become plain buttons above the panel */
+@media (max-width: 560px) {
+  .source-tabs {
+    margin-bottom: 0.5rem;
+  }
+
+  .source-tab {
+    border-radius: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .source-tab[aria-selected="true"] {
+    border-bottom-color: var(--border);
+  }
+
+  .source-panel {
+    border-radius: 8px;
+  }
+}
+
+button.primary {
+  background: var(--accent);
+  color: #1a1508;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+button.primary:hover {
+  background: var(--accent-dark);
+}
+
+button.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status {
+  margin-top: 1rem;
+}
+
+.status-text {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.status-text.error {
+  color: var(--danger);
+}
+
+.progress-track {
+  height: 6px;
+  background: var(--panel-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.2s;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Print settings heading, with the count of proxies and pages on the right */
+.print-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.print-head h3 {
+  margin: 0;
+}
+
+.deck-stats {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-left: auto; /* stays on the right, even below the title */
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+}
+
+.card-tile {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.card-tile img {
+  width: 100%;
+  border-radius: 6px;
+  display: block;
+}
+
+.card-tile.wide {
+  grid-column: span 2;
+}
+
+.card-tile.wide img {
+  width: 89%;
+  margin: 0 auto;
+}
+
+.img-wrap {
+  position: relative;
+}
+
+/* Right-side control stack (version badge, HD badge, flip button), below the
+   title bar so the mana cost stays visible. A hidden HD badge collapses out.
+   Placed in fractions of the image so the picker thumbnails can put their
+   badge at the very same spot (see .thumb-badge). */
+.card-badges {
+  position: absolute;
+  top: 16%;
+  right: 5.3%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+/* keep the stack on the (narrower, landscape) card */
+.card-tile.wide .card-badges {
+  top: 2.5rem;
+  right: calc(5.5% + 0.55rem);
+}
+
+.flip-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(20, 22, 29, 0.75);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.flip-btn:hover {
+  background: var(--accent);
+  color: #1a1508;
+}
+
+.flip-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.card-name {
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.qty-btn,
+.remove-btn {
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.qty-btn:hover {
+  background: var(--border);
+}
+
+.remove-btn {
+  color: var(--danger);
+  border-color: var(--danger);
+  margin-left: 0.4rem;
+}
+
+.remove-btn:hover {
+  background: var(--danger);
+  color: white;
+}
+
+.qty-display {
+  min-width: 2.2rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  min-width: 34px;
+  /* same width as the flip button below it in the stack */
+  text-align: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  color: #fff;
+}
+
+.legend .badge {
+  position: static;
+  flex: none;
+  /* wide enough for the two-letter badges, so every explanation starts on
+     the same column */
+  min-width: 2.3rem;
+}
+
+.badge-click {
+  cursor: pointer;
+}
+
+.badge-click:hover {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.badge-localized {
+  background: var(--green);
+}
+
+.badge-overlay {
+  background: var(--blue);
+}
+
+.badge-mt {
+  background: #d08030;
+}
+
+.badge-english {
+  background: #8a8fa3;
+}
+
+/* resolution badge (HD/LR) sits under the version badge in the stack */
+.badge-res {
+  background: #7a5ad0;
+}
+
+.add-tile {
+  border-style: dashed;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.add-plus {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 3.5rem;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.add-plus:hover {
+  color: var(--accent);
+}
+
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.add-form input {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.add-form button {
+  padding: 0.45rem;
+  font-size: 0.85rem;
+}
+
+.add-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.add-form .add-qty {
+  width: 4.5rem;
+  flex: none;
+}
+
+.add-row button {
+  flex: 1;
+}
+
+.print-select {
+  position: relative;
+  width: 100%;
+  font-size: 0.72rem;
+  font-family: inherit;
+  padding: 0.25rem 1.3rem 0.25rem 0.4rem;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.print-select::after {
+  content: "▾";
+  position: absolute;
+  right: 0.45rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.print-select:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.print-select:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* Thumbnail picker: drops down under the version button (or the token tile's
+   Add button) and lists the card images to choose from. */
+.thumb-picker {
+  position: absolute;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+.thumb-picker-head {
+  flex: none;
+  padding: 0.55rem 2.2rem 0.45rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.thumb-picker-list {
+  overflow-y: auto;
+  padding: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+}
+
+.thumb-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  background: var(--panel-2);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.thumb-item img {
+  width: 100%;
+  aspect-ratio: 146 / 204;
+  object-fit: cover;
+  border-radius: 4.5% / 3.2%;
+  background: var(--bg);
+  display: block;
+}
+
+.thumb-item:hover,
+.thumb-item:focus-visible {
+  border-color: var(--border);
+  color: var(--text);
+  outline: none;
+}
+
+.thumb-item.selected {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* Image box of a thumbnail: the reference for the badge position */
+.thumb-img {
+  position: relative;
+  container-type: inline-size;
+}
+
+/* status badge the card would get (✓ / T / MT / EN), at the same place as
+   on the card (.card-badges), scaled with the thumbnail as far as legible */
+.thumb-badge {
+  position: absolute;
+  top: 16%;
+  right: 5.3%;
+  min-width: 20.6cqw;
+  padding: 0.05rem 0.3rem;
+  font-size: clamp(0.55rem, 6.8cqw, 0.7rem);
+}
+
+.badge-pending {
+  background: #4a5068;
+}
+
+/* printing already used by another copy: picking it merges the two */
+.thumb-item.flagged::before {
+  content: "⚠";
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  background: rgba(20, 22, 29, 0.8);
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.thumb-caption {
+  font-size: 0.66rem;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.section-label {
+  grid-column: 1 / -1;
+  color: var(--accent);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+/* Print settings box (a .panel): heading, options, then the Generate
+   button at the bottom, centered */
+
+.print-panel h3::before {
+  content: "🖨️ ";
+}
+
+.print-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+/* Two titled columns: Format (labels, then their dropdowns) and Options
+   (one checkbox per line, as in the deck box) */
+.print-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 3rem;
+  min-width: 0;
+}
+
+.print-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Paper and card size, side by side on one line: the card size list
+   shrinks (its label gets cut) when the box is narrow */
+.print-format {
+  display: flex;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.print-format > .print-group:first-child {
+  flex: none;
+}
+
+.print-format select {
+  display: block;
+}
+
+/* Options take the room left beside paper and card size,
+   and only go below them on narrow boxes */
+.print-options > .print-group {
+  flex: 1 1 14rem;
+}
+
+label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+label.check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Same size as the other boxes' buttons, at the bottom, centered */
+.print-body #generate-btn {
+  align-self: center;
+}
+
+
+.legend ul {
+  margin: 0.5rem 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.legend li {
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Badge column: every badge takes the same width so the explanations line
+   up, and a wrapped explanation stays inside its own column. */
+.legend ul.badge-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.legend ul.notes {
+  padding-left: 1.15rem;
+  list-style: disc;
+}
+
+.legend h3 {
+  margin-bottom: 0.4rem;
+}
+
+/* A little air before the second heading. It collapses with the last item's
+   own 0.4rem, so the page only grows by the difference. */
+.legend ul+h3 {
+  margin-top: 0.9rem;
+}
+
+
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 1.5rem 2rem;
+  max-width: 420px;
+}
+
+/* Set picker: search, then every paper set (newest first) */
+dialog.set-dialog {
+  width: min(560px, calc(100vw - 2rem));
+  max-width: none;
+}
+
+#set-search {
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+
+.set-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(60vh, 28rem);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.set-results li + li {
+  border-top: 1px solid var(--border);
+}
+
+.set-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+
+.set-item:hover,
+.set-item:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+
+.set-item img {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  filter: invert(1) opacity(0.85); /* Scryfall's icons are black */
+}
+
+.set-item .set-name {
+  flex: 1;
+}
+
+.set-item .set-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.set-results .precon-note {
+  list-style: none;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+dialog h3 {
+  margin-top: 0;
+  padding-right: 1.5rem;
+  /* room for the close cross */
+}
+
+/* Dismiss cross, top-right of every dialog (Escape does the same thing) */
+.dialog-close-form {
+  margin: 0;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  padding: 0.1rem 0.35rem;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog-close:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.2rem;
+}
+
+button.primary.secondary {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+button.primary.secondary:hover {
+  background: var(--border);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  padding: 1rem 1rem 1.5rem;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+footer a {
+  color: var(--accent);
+}
+
+.legend-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0.6rem 0 0;
+}
+
+
+#edit-dialog {
+  width: min(560px, 92vw);
+  max-width: 560px;
+}
+
+#edit-fields fieldset {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0 0 0.8rem;
+  padding: 0.4rem 0.8rem 0.8rem;
+}
+
+#edit-fields legend {
+  color: var(--accent);
+  font-size: 0.85rem;
+  padding: 0 0.4rem;
+}
+
+#edit-fields label {
+  margin-top: 0.5rem;
+}
+
+#edit-fields input,
+#edit-fields textarea {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  margin-top: 0.2rem;
+  resize: vertical;
+}

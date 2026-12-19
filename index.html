@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaB Proxy Printer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+  <nav id="gh-links">
+    <div id="ui-lang">
+      <button type="button" id="ui-lang-btn" class="gh-btn" data-i18n-title="nav.uilang.title" aria-haspopup="listbox"
+        aria-controls="ui-lang-menu">
+        <span id="ui-lang-flag" class="flag">🇬🇧</span>
+        <span id="ui-lang-short">EN</span>
+      </button>
+      <ul id="ui-lang-menu" class="hidden" role="listbox"></ul>
+    </div>
+    <a class="gh-btn" href="https://github.com/BastienPasdeloup/FaB-Proxy-Printer/issues/new" target="_blank"
+      rel="noopener" data-i18n-title="nav.report.title">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"></path>
+        <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"></path>
+      </svg>
+      <span data-i18n="nav.report">Report issue</span>
+    </a>
+    <a class="gh-btn" href="https://github.com/BastienPasdeloup/FaB-Proxy-Printer" target="_blank" rel="noopener"
+      data-i18n-title="nav.star.title">
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z">
+        </path>
+      </svg>
+      <span data-i18n="nav.star">Star on GitHub</span>
+    </a>
+  </nav>
+  <header>
+    <h1><a href="./" id="home-link" data-i18n-title="home.title" title="Back to the start">⚔️ FaB Proxy Printer</a></h1>
+    <p class="subtitle" data-i18n="header.subtitle">Load a decklist, pick a language, print proxies (9 per page)</p>
+  </header>
+
+  <main>
+    <!-- Once a deck is loaded: this column on the left (a third), the cards
+         on the right; before that, only the load box -->
+    <div id="side">
+      <section class="panel" id="controls">
+        <!-- Once a list is loaded the source is hidden: the options below then
+             edit the whole loaded list (bulk edit) -->
+        <h3 id="controls-title" data-i18n="controls.title">Load a deck</h3>
+        <div class="control-row" id="source-row">
+          <span class="field-label" id="source-label" data-i18n="source.label">Decklist source</span>
+          <div class="source-tabs" role="tablist" aria-labelledby="source-label">
+            <button type="button" class="source-tab" role="tab" data-source="fabrary" aria-controls="source-panel">FaBrary</button>
+            <button type="button" class="source-tab" role="tab" data-source="precon" aria-controls="source-panel"
+              data-i18n="source.precon">Precons</button>
+            <button type="button" class="source-tab" role="tab" data-source="manual" aria-controls="source-panel"
+              data-i18n="source.manual">Manual entry</button>
+          </div>
+          <div id="source-panel" class="source-panel" role="tabpanel" aria-labelledby="source-label">
+            <!-- Every tab: its text first (hint or steps), then its field -->
+            <p id="source-hint" class="source-text hidden"></p>
+            <div id="fabrary-steps" class="source-text hidden" data-i18n-html="fabrary.help"></div>
+            <textarea id="deck-text" class="hidden" rows="8" aria-labelledby="source-label"
+              placeholder="1 Ira, Crimson Haze&#10;1 Edge of Autumn&#10;3 Flying Kick (red)&#10;3 Lunging Press (blue)&#10;&#10;Sideboard&#10;2 Scar for a Scar (red)"></textarea>
+            <div id="precon-wrap" class="hidden">
+              <div class="precon-filters">
+                <input type="search" id="precon-search" data-i18n-placeholder="precon.search" placeholder="Deck or set name…">
+                <select id="precon-type"></select>
+              </div>
+              <ul id="precon-results" class="precon-results" role="listbox" aria-labelledby="source-label"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Language and translator always on one line: the translator list
+             shrinks (its long labels get cut) when the box is narrow -->
+        <div class="control-row inline">
+          <div>
+            <label for="language" data-i18n="ctrl.cardlang">Card language</label>
+            <select id="language">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="it">Italiano</option>
+              <option value="es">Español</option>
+              <option value="ja">日本語</option>
+            </select>
+          </div>
+          <div id="translator-wrap">
+            <label for="translator" data-i18n="ctrl.translator">Translator</label>
+            <select id="translator">
+              <option value="ai" selected data-i18n="opt.ai" data-stars="★☆☆|★★★">FaB-aware AI</option>
+              <option value="google" data-i18n="opt.google" data-stars="★★★|★★☆">Google Translate</option>
+              <option value="bing" data-i18n="opt.bing" data-stars="★★★|★☆☆">Microsoft Translator</option>
+              <option value="mymemory" data-i18n="opt.mymemory" data-stars="★★☆|★☆☆">MyMemory</option>
+            </select>
+          </div>
+        </div>
+        <div class="control-row" id="version-row">
+          <label for="criteria-add" data-i18n="ctrl.version">Preferred versions</label>
+          <!-- Criteria tried in order, then the fallback choice -->
+          <div class="criteria-line">
+            <span id="criteria-chips" class="chip-list"></span>
+            <select id="criteria-add">
+              <option value="" data-i18n="ctrl.version.add">+ Add a criterion…</option>
+              <option value="extended" data-i18n="opt.version.extended">Extended art</option>
+              <option value="fullart" data-i18n="opt.version.fullart">Full art (Marvel)</option>
+              <option value="altart" data-i18n="opt.version.altart">Alternate art</option>
+              <option value="first" data-i18n="opt.version.first">First printing</option>
+              <option value="recent" data-i18n="opt.version.recent">Most recent printing</option>
+              <option value="sets" data-i18n="opt.version.sets">A specific set…</option>
+            </select>
+            <span id="criteria-else" class="criteria-else hidden" data-i18n="ctrl.version.else">otherwise</span>
+            <select id="preferred-version">
+              <option value="language" data-i18n="opt.version.language">Fewest translations (favors scans available in the chosen language)</option>
+              <option value="source" data-i18n="opt.version.source">As on the deck page (same artworks, more translated cards)</option>
+            </select>
+          </div>
+        </div>
+        <!-- Same checklist look as the print settings; the boards only once the
+             deck (or the loaded list) is known to have them -->
+        <div class="control-row" id="include-row">
+          <span class="field-label" data-i18n="ctrl.include">Also include</span>
+          <div class="include-checks">
+            <label class="check" id="tokens-wrap">
+              <input type="checkbox" id="include-tokens">
+              <span data-i18n="ctrl.tokens">Tokens</span>
+            </label>
+            <label class="check hidden" id="sideboard-wrap">
+              <input type="checkbox" id="include-sideboard" checked>
+              <span data-i18n="ctrl.sideboard">Sideboard</span>
+            </label>
+            <label class="check hidden" id="maybeboard-wrap">
+              <input type="checkbox" id="include-maybeboard">
+              <span data-i18n="ctrl.maybeboard">Considering</span>
+            </label>
+          </div>
+        </div>
+        <div class="control-row" id="load-row">
+          <button id="load-btn" class="primary" data-i18n="btn.load">Load Cards</button>
+        </div>
+
+        <div id="status" class="status hidden">
+          <div class="status-text" id="status-text"></div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <button id="retry-btn" class="primary hidden" data-i18n="btn.retry">Retry failed cards</button>
+        </div>
+      </section>
+
+      <section class="panel print-panel">
+        <!-- The deck's count of proxies and pages, top right -->
+        <div class="print-head">
+          <h3 data-i18n="print.heading">Print settings</h3>
+          <div class="deck-stats" id="deck-stats"></div>
+        </div>
+        <div class="print-body">
+          <!-- Paper and card size on one line, then Options (checkboxes) beside
+               them, or below on a narrow box -->
+          <div class="print-options">
+            <div class="print-format">
+              <div class="print-group">
+                <label for="print-paper" class="field-label" data-i18n="print.paper" data-i18n-title="print.paper.title">Paper</label>
+                <select id="print-paper">
+                  <option value="a4" selected>A4</option>
+                  <option value="letter" data-i18n="print.paper.letter">US Letter</option>
+                </select>
+              </div>
+              <div class="print-group">
+                <label for="print-size" class="field-label" data-i18n="print.size" data-i18n-title="print.size.title">Card size</label>
+                <select id="print-size">
+                  <option value="sleeve" selected data-i18n="print.size.sleeve">62 × 87 mm (if using perfect fit sleeves)</option>
+                  <option value="card" data-i18n="print.size.card">63 × 88 mm (Flesh and Blood card size)</option>
+                </select>
+              </div>
+            </div>
+            <div class="print-group">
+              <span class="field-label" data-i18n="print.options">Options</span>
+              <div class="include-checks">
+                <label class="check" data-i18n-title="print.cutlines.title">
+                  <input type="checkbox" id="print-cutlines" checked>
+                  <span data-i18n="print.cutlines">Cut lines</span>
+                </label>
+                <label class="check" data-i18n-title="print.backs.title">
+                  <input type="checkbox" id="print-backs">
+                  <span data-i18n="print.backs">Card backs</span>
+                </label>
+                <label id="dfc-wrap" class="check hidden" data-i18n-title="print.dfc.title">
+                  <input type="checkbox" id="print-dfc" checked>
+                  <span data-i18n="print.dfc">Both faces of double-faced cards</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <button id="generate-btn" class="primary" data-i18n="btn.generate">Generate Proxies (PDF)</button>
+        </div>
+      </section>
+
+      <section class="panel legend">
+        <h3 data-i18n="legend.title">Legend</h3>
+        <ul class="badge-list">
+          <li><span class="badge badge-localized">✓</span> <span data-i18n="legend.localized">Card found in the chosen
+              language.</span></li>
+          <li><span class="badge badge-overlay">T</span> <span data-i18n="legend.overlay">No usable scan in the chosen
+              language — Official translated text added over the English scan.</span></li>
+          <li><span class="badge badge-mt">MT</span> <span data-i18n="legend.mt">No official translation found — Machine
+              translation (using chosen translator) added over the English scan.</span></li>
+          <li><span class="badge badge-english">EN</span> <span data-i18n="legend.english">Kept in English.</span></li>
+          <li><span class="badge badge-res">HD</span> <span data-i18n-html="legend.hd">Upscaled for better printing
+              quality — Click the badge to switch back to the original image (<strong>LR</strong>).</span></li>
+        </ul>
+        <h3 data-i18n="legend.notes">Additional notes</h3>
+        <ul class="notes">
+          <li data-i18n-html="legend.note.badge">Click a <strong>T</strong>/<strong>MT</strong> badge to keep the English
+            text instead (click again to restore the translation).</li>
+          <li data-i18n="legend.note.edit">Translated cards can be manually edited by clicking on the translated text.
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section id="deck-section" class="hidden">
+      <div id="card-grid" class="card-grid"></div>
+    </section>
+
+  </main>
+
+  <dialog id="empty-dialog">
+    <form method="dialog" class="dialog-close-form">
+      <button value="cancel" class="dialog-close" data-i18n-title="dlg.close"
+        data-i18n-aria="dlg.close">✕</button>
+    </form>
+    <h3 data-i18n="dlg.empty.title">No decklist</h3>
+    <p data-i18n-html="dlg.empty.body">You didn't provide a decklist.<br>
+      Start with an empty deck and add cards one by one?</p>
+    <form method="dialog" class="dialog-buttons">
+      <button value="start" class="primary" autofocus data-i18n="dlg.empty.start">Start empty deck</button>
+      <button value="cancel" class="primary secondary" data-i18n="dlg.cancel">Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="set-dialog" class="set-dialog">
+    <form method="dialog" class="dialog-close-form">
+      <button value="cancel" class="dialog-close" data-i18n-title="dlg.close"
+        data-i18n-aria="dlg.close">✕</button>
+    </form>
+    <h3 data-i18n="setdlg.title">Choose a set</h3>
+    <input type="search" id="set-search" autocomplete="off" data-i18n-placeholder="setdlg.search"
+      placeholder="Set name or code…">
+    <ul id="set-results" class="set-results" role="listbox" aria-labelledby="set-search"></ul>
+  </dialog>
+
+  <dialog id="home-dialog">
+    <form method="dialog" class="dialog-close-form">
+      <button value="cancel" class="dialog-close" data-i18n-title="dlg.close"
+        data-i18n-aria="dlg.close">✕</button>
+    </form>
+    <h3 data-i18n="dlg.home.title">Back to the start?</h3>
+    <p data-i18n="dlg.home.body">The loaded list will be dropped (the decklist you entered is kept).</p>
+    <form method="dialog" class="dialog-buttons">
+      <button value="home" class="primary" autofocus data-i18n="home.title">Back to the start</button>
+      <button value="cancel" class="primary secondary" data-i18n="dlg.cancel">Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="edit-dialog">
+    <form method="dialog" class="dialog-close-form">
+      <button value="cancel" class="dialog-close" data-i18n-title="dlg.close"
+        data-i18n-aria="dlg.close">✕</button>
+    </form>
+    <h3 data-i18n="dlg.edit.title">Edit translated text</h3>
+    <div id="edit-fields"></div>
+    <form method="dialog" class="dialog-buttons">
+      <button value="save" class="primary" autofocus data-i18n="dlg.save">Save</button>
+      <button value="cancel" class="primary secondary" data-i18n="dlg.cancel">Cancel</button>
+    </form>
+  </dialog>
+
+
+  <footer>
+    <p data-i18n-html="footer"></p>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
