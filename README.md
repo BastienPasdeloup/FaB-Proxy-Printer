@@ -19,8 +19,8 @@ with the same features.
        (`3x Bittering Thorns [ASR007]`), its inventory as the sideboard;
      - *without them*: in the **⋮** (*Deck actions*) menu, **Copy card list**, and paste.
 
-     Then **Load Cards**. The first way points to the *As on the imported deck page* criterion
-     (see **Preferred versions**), which prints exactly the printings of a pasted page.
+     The first way ends by pointing to the *As on the imported deck page* criterion (see
+     **Preferred versions**), which prints exactly the printings of a pasted page.
 
      The address of FaBrary's *Print on Flesh Proxy* link (`…?id=1HP089,ASR009,ASR009,…`, one
      printing id per copy) is read too, but those are printings FaBrary picks for that proxy
