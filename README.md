@@ -88,7 +88,8 @@ Every card ends up in the chosen language:
 The overlay follows the Flesh and Blood frame: the name on its banner (between the pitch and cost
 icons when the card has them), the type line on the bar at the bottom, and the text box, whose top
 edge is found in the scan itself since it moves with the frame (extended-art printings have a much
-shorter box). Full-art printings (Marvels) and the cards laid out differently (mentors, events,
+shorter box, or a see-through one laid over the art: that one is found by its border, or by its
+lines of text). Full-art printings (Marvels) and the cards laid out differently (mentors, events,
 game aids without a type line) keep their English scan.
 
 ## Card data

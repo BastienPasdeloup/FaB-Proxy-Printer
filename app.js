@@ -496,8 +496,8 @@ function fabraryPageList(html) {
   for (const el of doc.querySelectorAll("h1, h2, h3, h4, h5, h6, img")) {
     if (el.tagName !== "IMG") {
       const text = el.textContent.replace(/\s+/g, " ").trim();
-      const counted = text.match(/^(.*\S)\s*[(（]\s*\d+(?:\s*\/\s*\d+)?\s*[)）]$/);
-      if (counted) groups.push({ head: counted[1], cards: new Map() });
+      const counted = text.match(/^(.*\S)\s*[(（]\s*\d+(\s*\/\s*\d+)?\s*[)）]$/);
+      if (counted) groups.push({ head: counted[1], outOf: !!counted[2], cards: new Map() });
       else if (!groups.length && text) title = text; // the deck's name comes last
       continue;
     }
@@ -511,11 +511,20 @@ function fabraryPageList(html) {
   }
   const lines = [];
   if (title) lines.push(`Name: ${title}`);
+  // The page lists the arena cards, the deck ("Deck (60 / 60)", the only
+  // count out of a total), then the inventory, the extras and the maybe
+  // board, under headings in the language of FaBrary's interface.
+  let deckSeen = false;
   for (const g of groups) {
+    let head;
+    if (/^(inventor|inventai|inventár|side)/i.test(g.head)) head = "Sideboard";
+    else if (/^(extra|token|jeton)/i.test(g.head)) head = "Extras";
+    else if (/^(maybe|peut|consider)/i.test(g.head)) head = "Maybeboard";
+    else if (/^(arena|arène)/i.test(g.head)) head = "Arena cards";
+    else if (g.outOf || /^(deck|main)/i.test(g.head) || !g.head) head = "Deck cards";
+    else head = deckSeen ? "Maybeboard" : "Arena cards";
+    if (head === "Deck cards") deckSeen = true;
     if (!g.cards.size) continue;
-    const head = /^(inventor|inventai|inventár|side)/i.test(g.head) ? "Sideboard"
-      : /^(extra|token|jeton)/i.test(g.head) ? "Extras"
-        : /^arena/i.test(g.head) ? "Arena cards" : "Deck cards";
     lines.push("", head);
     for (const [id, { qty, name }] of g.cards) lines.push(`${qty}x ${name ? `${name} ` : ""}[${id}]`);
   }
@@ -1425,39 +1434,151 @@ function paintParchment(ctx, W, x0, y0, x1, y1) {
 const GEOM = {
   name: { y0: 0.056, y1: 0.122, narrow: [0.195, 0.81], wide: [0.11, 0.89] },
   type: { x0: 0.215, x1: 0.785, y0: 0.884, y1: 0.936 },
-  text: { x0: 0.085, x1: 0.915, y1: 0.874, top: 0.611, plainMin: 0.585, plainMax: 0.64, topMin: 0.5, topMax: 0.82 },
+  text: { x0: 0.085, x1: 0.915, y1: 0.874, top: 0.611, plainMin: 0.585, plainMax: 0.64, topMin: 0.5, topMax: 0.82,
+    // where the border of a full-height box runs, see-through boxes included
+    ruleMin: 0.585, ruleMax: 0.645 },
 };
 
-// Top edge of the text box, as a fraction of the height. Going up from
-// inside the box, rows stay mostly parchment-colored (even across lines of
-// text) until the box's border and the art: the first band of rows that is
-// not parchment marks the edge.
+// Top edge of the text box, as a fraction of the height. Three readings:
+// - by color: going up from inside the box, rows stay mostly parchment-
+//   colored until the box's border and the art. A line of dense text hides
+//   the parchment too: the box goes on above it when clean parchment shows
+//   again close by, with no straight edge (a border) in between;
+// - by its border: a see-through box laid over the art (many extended-art
+//   printings) has no color of its own, and the reading by color stops in
+//   the middle of its text. Its border is a pair of straight rules across
+//   the card, at the height where a full-height box starts;
+// - by its text, when that border is not straight: lines of text above the
+//   top read by color mean a full-height box.
 function detectTextTop(ctx, W, H) {
   const G = GEOM.text;
   try {
     const x0 = Math.round(0.16 * W), x1 = Math.round(0.84 * W);
     const yA = Math.round(G.topMin * H), yB = Math.round(0.86 * H);
     const ref = regionBaseColor(ctx, x0, Math.round(0.83 * H), x1, Math.round(0.868 * H));
-    const w = x1 - x0;
-    const data = ctx.getImageData(x0, yA, w, yB - yA).data;
+    const w = x1 - x0, rows = yB - yA;
+    const data = ctx.getImageData(x0, yA, w, rows).data;
+
+    const shares = new Float32Array(rows).fill(-1);
     const parchment = (row) => {
+      if (shares[row] >= 0) return shares[row];
       let n = 0, total = 0;
       for (let x = 0; x < w; x += 2) {
         const i = (row * w + x) * 4;
         total++;
         if (Math.abs(data[i] - ref.r) + Math.abs(data[i + 1] - ref.g) + Math.abs(data[i + 2] - ref.b) < 96) n++;
       }
-      return n / total;
+      return (shares[row] = n / total);
     };
+
+    // Straight horizontal edge on a row: a long unbroken run of columns
+    // getting lighter (+1) or darker (-1) across it. Text never makes one,
+    // its strokes are cut by the gaps between letters and words.
+    const lum = new Uint8Array(w * rows);
+    for (let i = 0, j = 0; j < lum.length; i += 4, j++) {
+      lum[j] = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+    }
+    const k = Math.max(2, Math.round(0.0026 * H));
+    const edges = new Int8Array(rows).fill(2);
+    const edge = (row) => {
+      if (edges[row] !== 2) return edges[row];
+      if (row < k || row >= rows - k) return (edges[row] = 0);
+      let best = 0, run = 0, sign = 0;
+      for (let x = 0; x < w; x++) {
+        const d = lum[(row + k) * w + x] - lum[(row - k) * w + x];
+        const s = d > 12 ? 1 : d < -12 ? -1 : 0;
+        if (s !== 0 && s === sign) run++;
+        else { sign = s; run = s ? 1 : 0; }
+        if (run > Math.abs(best)) best = run * sign;
+      }
+      return (edges[row] = Math.abs(best) >= 0.3 * w ? Math.sign(best) : 0);
+    };
+    // Same change across most of a row's width, unbroken or not
+    const across = (row) => {
+      if (row < k || row >= rows - k) return 0;
+      let up = 0, down = 0, total = 0;
+      for (let x = 0; x < w; x += 2) {
+        const d = lum[(row + k) * w + x] - lum[(row - k) * w + x];
+        if (d > 12) up++;
+        else if (d < -12) down++;
+        total++;
+      }
+      return up >= 0.7 * total ? 1 : down >= 0.7 * total ? -1 : 0;
+    };
+
+    // Reading by color
     const band = Math.max(2, Math.round(0.004 * H));
+    const look = Math.round(0.03 * H);
+    // Past a band of rows without parchment (from `row` down), the row where
+    // clean parchment resumes, or -1 at the box's border and the art.
+    const pastTextLine = (row) => {
+      for (let q = Math.min(rows - 1, row + band + k); q >= row; q--) if (edge(q)) return -1;
+      for (let q = row - 1; q > 0 && q >= row - look; q--) {
+        if (edge(q)) return -1;
+        if (parchment(q) >= 0.85 && parchment(q - 1) >= 0.85) return q;
+      }
+      return -1;
+    };
     let miss = 0;
     let top = null;
     for (let row = Math.round(0.84 * H) - yA; row >= 0; row--) {
-      if (parchment(row) >= 0.4) { top = row; miss = 0; }
-      else if (++miss >= band) break;
+      if (parchment(row) >= 0.4) { top = row; miss = 0; continue; }
+      if (++miss < band) continue;
+      const resume = pastTextLine(row);
+      if (resume < 0) break;
+      row = resume + 1;
+      miss = 0;
     }
-    if (top === null || top === 0) return G.top;
-    return Math.min(G.topMax, Math.max(G.topMin, (yA + top) / H));
+    const colored = top === null || top === 0 ? G.top : (yA + top) / H;
+    const byColor = Math.min(G.topMax, Math.max(G.topMin, colored));
+    // That top is the right one when it has what the edge of a box has: a
+    // straight border on it, or a clean strip of parchment under it, above
+    // the first line of text. In a see-through box the reading stops where
+    // the art shows too much, with neither.
+    if (top) {
+      for (let row = Math.max(0, top - Math.round(0.012 * H)); row < Math.min(rows, top + Math.round(0.004 * H)); row++) {
+        if (edge(row)) return byColor;
+      }
+      const from = top + Math.round(0.002 * H), to = Math.min(rows, top + Math.round(0.012 * H));
+      let sum = 0;
+      for (let row = from; row < to; row++) sum += parchment(row);
+      if (to > from && sum / (to - from) >= 0.9) return byColor;
+    }
+
+    // Reading by the border: the lowest rule that has another one close by
+    // (a border is a line, with two edges, or a double line). Right above
+    // the top read by color, it is the border of that very box.
+    const rules = [];
+    const zA = Math.max(0, Math.round((G.ruleMin - 0.02) * H) - yA);
+    const zB = Math.min(rows, Math.round(Math.min(G.ruleMax, colored) * H) - yA);
+    for (let row = zA; row < zB; row++) {
+      const s = edge(row);
+      if (!s) continue;
+      const last = rules[rules.length - 1];
+      if (last && last.s === s && row - last.b <= 2) last.b = row;
+      else rules.push({ s, a: row, b: row });
+    }
+    const near = 0.025 * H;
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const r = rules[i];
+      const end = (yA + r.b + 1) / H;
+      if (end < G.ruleMin || end > colored - 0.015) break;
+      if (rules.some((o) => o !== r && (o.a > r.b ? o.a - r.b : r.a - o.b) <= near)) return end;
+    }
+
+    // Reading by the text, for the see-through boxes whose border is not
+    // straight: a line of text gets darker then lighter (or the reverse)
+    // across most of the card's width, within a line's height. Lines of text
+    // above the top read by color belong to a full-height box.
+    const lineGap = 0.02 * H;
+    let last = null;
+    for (let row = Math.round(0.62 * H) - yA; row < Math.round((colored - 0.02) * H) - yA; row++) {
+      const s = across(row);
+      if (!s) continue;
+      if (last && last.s !== s && row - last.row <= lineGap) return G.top;
+      last = { s, row };
+    }
+    return byColor;
   } catch {
     return G.top;
   }
