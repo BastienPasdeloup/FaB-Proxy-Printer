@@ -36,6 +36,13 @@ jobs:
             echo "::warning::The card data could not be rebuilt: publishing the committed snapshot."
             git checkout -- ../data
           fi
+      # A browser keeps the scripts for a while: with the version in their
+      # address, reloading the page always brings the ones that go with it.
+      - name: Stamp the scripts and the style sheet with this version
+        run: |
+          v=$(git rev-parse --short "$GITHUB_SHA")
+          sed -i -E "s#(href|src)=\"(style\.css|i18n\.js|app\.js)\"#\1=\"\2?v=$v\"#" index.html
+          grep -q "app.js?v=$v" index.html || echo "::warning::index.html was not stamped with the version."
       - name: Publish to gh-pages
         run: |
           git config user.name "github-actions[bot]"

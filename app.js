@@ -517,7 +517,7 @@ function fabraryPageList(html) {
   let deckSeen = false;
   for (const g of groups) {
     let head;
-    if (/^(inventor|inventai|inventár|side)/i.test(g.head)) head = "Sideboard";
+    if (/^(invent|side)/i.test(g.head)) head = "Sideboard";
     else if (/^(extra|token|jeton)/i.test(g.head)) head = "Extras";
     else if (/^(maybe|peut|consider)/i.test(g.head)) head = "Maybeboard";
     else if (/^(arena|arène)/i.test(g.head)) head = "Arena cards";
