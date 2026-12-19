@@ -34,14 +34,14 @@ with the same features.
    - **Manual entry** takes a plain-text decklist, one card per line with its quantity. Cards that
      exist in several colors take their color in parentheses (`3 Flying Kick (red)`); a printing id
      in brackets picks a printing (`1 Command and Conquer [1HP360]`); a blank line or a `Sideboard`
-     line starts the sideboard, `Maybeboard` the "Considering" board. Names can be typed in English
+     line starts the sideboard, `Maybeboard` the "Maybe" board. Names can be typed in English
      or in the card language.
 
    With the active tab's field empty, **Load Cards** offers to start an empty deck built card by
    card with the "+" tile.
 2. Pick a **card language** (English, French, German, Italian, Spanish or Japanese; it starts on
    the interface language), the **preferred versions**, and tick under **Also include** the
-   sideboard, the "Considering" board (both only offered when the deck has one) and the **tokens**
+   sideboard, the "Maybe" board (both only offered when the deck has one) and the **tokens**
    the deck's cards create (they get their own category at the end of the grid, and go away when
    their last producing card is removed).
    **Preferred versions** is an ordered list of criteria (drag to reorder): *extended art*,
