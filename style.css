@@ -63,6 +63,12 @@ header {
   height: 16px;
   fill: var(--accent);
 }
+/* Emoji standing for an icon in a button (link to the sister site) */
+.gh-btn .emoji {
+  font-size: 1.05rem;
+  font-weight: normal;
+  line-height: 1;
+}
 /* Interface-language picker (flag button + dropdown), left of the GitHub
    buttons. Flag emoji fall back to the country letters on platforms that do
    not draw them (Windows), so the language code is always shown too. */
@@ -112,6 +118,11 @@ header {
   font-weight: 600;
 }
 
+/* Below this width the buttons no longer fit beside the centered title (in
+   the longest interface language): the title moves under them */
+@media (max-width: 1640px) {
+  header { padding-top: 3.7rem; }
+}
 @media (max-width: 560px) {
   .gh-btn span { display: none; }
   .gh-btn { padding: 0.45rem; }
