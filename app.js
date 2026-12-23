@@ -2383,7 +2383,9 @@ function renderGrid() {
   grid.appendChild(makeAddTile(true));
 
   updateDeckStats();
-  $("deck-section").classList.toggle("hidden", cards.length === 0 && !emptyDeck);
+  // A loaded list stays on screen once emptied by hand, with its categories
+  // and their "+" tiles, so cards can be added again
+  $("deck-section").classList.toggle("hidden", cards.length === 0 && !emptyDeck && !editMode);
 }
 
 // Cards / proxies / pages counters (pages named after the paper format).
@@ -3849,7 +3851,7 @@ document.addEventListener("uilangchange", () => {
   renderCriteria();
   syncCardLang();
   preloadLang();
-  if (cards.length || emptyDeck) renderGrid();
+  if (cards.length || emptyDeck || editMode) renderGrid();
 });
 
 // Nothing is persisted (no backend, no storage): warn before leaving once a
