@@ -1,0 +1,13 @@
+{
+  "name": "fab-proxy-printer-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds the card data snapshot read by FaB Proxy Printer (see build-data.mjs)",
+  "scripts": {
+    "build": "node build-data.mjs"
+  },
+  "dependencies": {
+    "@flesh-and-blood/cards": "latest",
+    "@flesh-and-blood/types": "latest"
+  }
+}
